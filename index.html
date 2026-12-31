@@ -189,7 +189,9 @@ footer b{font:900 16px var(--sans)}
 .heading small{margin-left:auto;font:14px var(--sans);white-space:nowrap}
 #templates article{position:relative}
 #templates article small{font:12px var(--sans);margin-top:-6px}
-#templates article .thumb{margin-block:auto}
+#templates article .thumb{margin-top:auto}
+#templates h3{text-wrap:balance}
+#templates article small{color:var(--blue)}
 #templates article pre{flex:none;height:110px}
 .emoji-list{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
 .emoji-list button{font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif;padding:5px;border:1px solid transparent}
@@ -1927,9 +1929,10 @@ const components=[
  ['迭代','Iterate','iterate(y, 3, $)'],['求和','Sum','sum(-2, 2, i => move($, i, 0))'],
  ['条件','Condition','if(2^3 == 8, $, no)']
 ]
-const originals=Object.values(samples)
+const originals=Object.values(samples).map((script,i)=>[cnTitles[i],titles[i],script])
 const gallery=[
  ['七手旋转','Seven hands',flower],
+ originals[2],originals[0],originals[1],
  ['褒贬不一','Mixed reviews',`vote(i) = if(i % 2 == 0, y(👍), n(👎))
 angle(i, t) = i*pi/4 + pi*t
 ring(i) = move(vote(i),
@@ -1938,8 +1941,8 @@ ring(i) = move(vote(i),
 )
 
 scale(🤔, 2) + sum(0, 7, ring)`],
- ...[0,1,2,3,4,5].map(i=>[cnTitles[i],titles[i],originals[i]]),
- ['社区投稿 · 31×31','Community · 31×31',community,'B 站 @盆B新的病毒']
+ originals[3],originals[4],originals[5],
+ ['造轮子大手子，nb','Reinventing the Wheel Like a Boss',community,'B 站 @盆B新的病毒']
 ]
 let cards=[],hovered,hoverFrame,building=false
 function endHover(){
@@ -2005,7 +2008,8 @@ function buildGallery(){
      const action=make(row,'button',basic?tr('插入','Insert'):tr('载入','Load'));action.className='push'
      if(author){a.dataset.community='true';make(a,'small',author)}
      const b=make(a,'button','');b.className='thumb';b.dataset.index=cards.length
-     b.setAttribute('aria-label',action.textContent+' '+tr(cn,en))
+     const label=action.textContent+' '+tr(cn,en)
+     action.setAttribute('aria-label',label);b.setAttribute('aria-label',label)
      const canvas=make(b,'canvas','');canvas.width=canvas.height=240
      const card={canvas,script};cards.push(card)
      b.onpointerenter=()=>startHover(card);b.onpointerleave=endHover
@@ -2018,6 +2022,7 @@ function buildGallery(){
      const pre=make(a,'pre',script)
      if(!basic){
        const copy=make(a,'button',tr('复制代码','Copy script'))
+       copy.setAttribute('aria-label',copy.textContent+' '+tr(cn,en))
        copy.onclick=()=>copyText(copy,script)
      }
      thumbWatcher.observe(b)
