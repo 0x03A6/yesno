@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
    const errors=[],requests=[]
    page.on('request',r=>requests.push(r.url()))
    page.on('pageerror',e=>errors.push(e.message))
-   const file=pathToFileURL(path.resolve(__dirname,'..','YES-NO.html')).href
+   const file=pathToFileURL(path.resolve(__dirname,'..','index.html')).href
    await page.goto(file)
    await page.waitForFunction(()=>ok)
    assert.equal(await page.locator('#manual details[open]').count(),0)
