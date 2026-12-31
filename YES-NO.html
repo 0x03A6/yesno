@@ -98,11 +98,22 @@ header h1{font-size:34px}
 #activeLine.invalid{background:#541f1a}
 .good{color:#89e589}.bad{color:#ff8f80}.face,.number{color:#ffcf73}.call,.fn{color:#9ebaff}.comment{color:#9c9c9c}.punct{color:#c7c7c7}.keyword{color:#e0a7ff}
 .match{background:#405ab2;color:#fff}
-#suggest{position:absolute;z-index:4;background:#161616;border:1px solid #9cb6ff;max-width:95%;min-width:min(215px,95%)}
-#suggest button{display:flex;justify-content:space-between;width:100%;font:14px var(--mono);padding:6px 8px;background:#161616;color:#fff;border:0;gap:10px}
-#suggest button[aria-selected=true]{background:#193bea}
-#suggest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#suggest kbd{opacity:.7}
+#pickEmoji[aria-expanded=true]{color:#b4c2ff}
+#emojiPicker{position:absolute;z-index:4;width:min(352px,100% - 12px);background:#161616;border:1px solid #9cb6ff;color:white;box-shadow:0 4px 12px #0005;font:13px var(--sans)}
+#emojiPicker .row{height:36px;border-bottom:1px solid #444;padding-left:10px;gap:6px}
+#emojiPicker button{border:none;background:none;color:inherit;padding:0}
+#emojiPicker #closeEmoji{width:32px;height:32px;font:20px var(--sans)}
+#emojiPicker #closeEmoji:hover{background:#393939}
+#emojiSearch{color:white;font:16px var(--sans);background:none;min-width:0;flex:1;border:none;outline:none}
+#emojiSearch::placeholder{color:#bbb;font-size:13px}
+#emojiName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#emojiCount{margin-left:auto;font:12px var(--mono);color:#bbb}
+#emojiGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));grid-auto-rows:38px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#777 #222;scrollbar-gutter:stable;padding:4px}
+#emojiGrid button{font:23px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif}
+#emojiGrid button:hover{background:#343434}
+#emojiGrid button[aria-selected=true]{background:#193bea}
+#emojiEmpty{padding:12px;color:#ddd}
+@media(max-width:400px){.editor .bar{gap:6px;padding-inline:7px;letter-spacing:0}.editor .bar button{font-size:12px}}
 .bar button:hover{background:none}#pos{font-size:12px;color:#bcbcbc;white-space:nowrap}
 .editor .status{padding:9px 14px;min-height:44px}
 .editor .status.error{color:#ffb7ab;background:#391b17}
@@ -188,13 +199,18 @@ footer b{font:900 16px var(--sans)}
 
 <div class=stage>
 
-<section class=editor><div class=bar><span id=scriptLabel>Script</span><span id=pos></span><button id=undo class=push>Undo</button><button id=redo>Redo</button><button id=copyCode>Copy</button></div>
+<section class=editor><div class=bar><span id=scriptLabel>Script</span><span id=pos></span><button id=pickEmoji class=push aria-controls=emojiGrid aria-haspopup=listbox aria-expanded=false>Emoji</button><button id=undo>Undo</button><button id=redo>Redo</button><button id=copyCode>Copy</button></div>
 <div class=code><div id=activeLine></div><pre id=lines aria-hidden=true></pre><div class=clip><pre id=syntax aria-hidden=true></pre></div>
 <textarea id=src spellcheck=false wrap=off aria-label="Script" autocomplete=off autocapitalize=off autocorrect=off translate=no>pair = y . n
 
 no
   |> y
-  |> iterate(pair, 2)</textarea></div>
+  |> iterate(pair, 2)</textarea>
+<div id=emojiPicker hidden>
+<div class=row><input id=emojiSearch type=text spellcheck=false autocomplete=off autocapitalize=off aria-controls=emojiGrid aria-autocomplete=list><span id=emojiName></span><span id=emojiCount></span><button id=closeEmoji tabindex=-1>×</button></div>
+<div id=emojiGrid role=listbox aria-label=Emoji></div>
+<div id=emojiEmpty role=status hidden></div>
+</div></div>
 <div class=status><span role=status id=msg></span><button id=goto class=push hidden>Jump</button></div></section>
 <section class=preview><div class=bar><span id=previewLabel>Preview</span><span class="push live" id=loop>Loop</span><button id=back>White</button></div>
 <div id=board data-bg=white><canvas id=cv width=800 height=800></canvas></div>
@@ -237,7 +253,7 @@ const reference={
 'Output':'Return one sticker as the last expression. Do not include JavaScript, imports, return statements or Markdown fences. A complete example follows.\npair = y . n\niterate(pair, 3)(yes)',
 'Types':'A sticker is a drawable animation. An arm is a function from a sticker to a sticker. Numeric transform arguments can also be functions of local time t in seconds. Example: rotate(no, t => sin(pi*t)/3).'},
 'Stickers':{
-'Unicode Emoji':'Paste an emoji directly, without quotes. Each one is a static sticker. Try y(㊗️) or spin(💀, 2). Appearance and support depend on the device. Click an emoji to insert it.',
+'Unicode Emoji':'Paste an emoji directly, without quotes. Each one is a static sticker. Try y(㊗️) or spin(💀, 2). Appearance and support depend on the device. Click Emoji in the editor or type :laugh. Use the arrow keys to choose, Enter or Tab to insert and Esc to dismiss. You can also click a symbol below.',
 'n(x)':'Put x inside a red sign held by a disapproving face. Requires one sticker. For the default, write no without parentheses.',
 'no':'A disapproving face holding a red cross.',
 'y(x)':'Put x inside a green sign held by an approving face. Requires one sticker. For the default, write yes without parentheses.',
@@ -311,7 +327,7 @@ const cnReference={
 '输出':'最后一条表达式必须得到一个表情。只输出脚本，不要附加 JavaScript、导入语句、return 或 Markdown 代码围栏。下面是完整示例。\npair = y . n\niterate(pair, 3)(yes)',
 '类型':'表情是可绘制的动画。手是接收一个表情并返回一个表情的函数。变换的数值参数也可以是时间函数，t 表示局部时间，单位为秒。例如 rotate(no, t => sin(pi*t)/3)。'},
 '表情':{
-'Unicode Emoji':'直接粘贴表情，不用加引号。每个表情都是一张静态贴图，可以写 y(㊗️) 或 spin(💀, 2)。可用表情和外观取决于设备。点击下方表情即可插入。',
+'Unicode Emoji':'直接粘贴表情，不用加引号。每个表情都是一张静态贴图，可以写 y(㊗️) 或 spin(💀, 2)。可用表情和外观取决于设备。点击编辑器的「表情」，或输入 :笑、:laugh 搜索。用方向键选择，Enter 或 Tab 插入，Esc 关闭。也可以直接点击下方表情。',
 'n(x)':'让不认同的脸举起带红框的 x。必须传入一个表情。要用默认表情，直接写 no，不加括号。',
 'no':'举红叉的「不对不对」。',
 'y(x)':'让认同的脸举起带绿框的 x。必须传入一个表情。要用默认表情，直接写 yes，不加括号。',
@@ -996,7 +1012,7 @@ function syncHistory(){
 }
 
 function restore(s){
- hideSuggestions();coalesce=''
+ hidePicker();coalesce=''
  src.value=s.value;src.setSelectionRange(s.start??0,s.end??0)
  src.scrollTop=s.y||0;src.scrollLeft=s.x||0
  scheduleUpdate(true)
@@ -1012,16 +1028,24 @@ $('undo').onclick=()=>historyStep(true)
 $('redo').onclick=()=>historyStep(false)
 src.onbeforeinput=e=>{
   if(/^history/.test(e.inputType)){e.preventDefault();historyStep(e.inputType==='historyUndo');return}
-  remember(e.inputType)
+  remember(/^[:：]$/.test(e.data)?'':e.inputType)
 }
 src.oncompositionstart=()=>composing=true
-src.oncompositionend=()=>{composing=false;scheduleUpdate()}
-
-src.oninput=e=>{
- hideSuggestions();scheduleUpdate()
- if(!e.isComposing&&e.data?.length===1&&src.value.length<=8000)suggestAtCaret()
+src.oncompositionend=()=>{composing=false;editInput()}
+src.oninput=editInput
+function editInput(e){
+ if(composing||e?.isComposing){scheduleUpdate();return}
+ const q=emojiQuery()
+ if(q){
+   const start=picking?.inline&&picking.from===q.from?picking.undo:
+     /^[:：]$/.test(e?.data)?undoStack.at(-1):null
+   openPicker(true,q.from,q.to,q.query)
+   picking.undo=start
+ }else hidePicker()
+ scheduleUpdate()
 }
 function commentSelection(){
+  hidePicker()
   const first=src.selectionStart?src.value.lastIndexOf('\n',src.selectionStart-1)+1:0
   let last=src.value.indexOf('\n',Math.max(src.selectionStart,src.selectionEnd-1))
   if(last<0)last=src.value.length
@@ -1031,10 +1055,6 @@ function commentSelection(){
   src.setRangeText(lines.map(s=>remove?s.replace(/^(\s*)# ?/,'$1'):'# '+s).join('\n'),first,last,'select')
   scheduleUpdate(true)
 }
-const suggest=make(code,'div','')
-suggest.id='suggest';suggest.hidden=true;suggest.setAttribute('role','listbox')
-src.setAttribute('aria-autocomplete','list')
-src.setAttribute('aria-controls',suggest.id)
 const examples={
   yes:'yes',no:'no',yface:'yface',nface:'nface',ysign:'ysign',nsign:'nsign',
   yhand:'yhand(ysign)',nhand:'nhand(nsign)',yring:'yring(yes)',nring:'nring(no)',
@@ -1049,21 +1069,10 @@ const examples={
   floor:'floor(t)',ceil:'ceil(t)',round:'round(t)',min:'min(t, 1)',max:'max(t, 0)',
   clamp:'clamp(t, 0, 1)',sqrt:'sqrt(2)',exp:'exp(t)',ln:'ln(2)',atan2:'atan2(1, 1)'
 }
-let completion
-function hideSuggestions(){
-  suggest.hidden=true;completion=null
-  src.removeAttribute('aria-activedescendant')
-}
-function selectSuggestion(index){
-  if(!completion)return
-  const n=completion.names.length
-  completion.index=(index+n)%n
-  for(const [i,btn] of [...suggest.children].entries())btn.setAttribute('aria-selected',i===completion.index)
-  src.setAttribute('aria-activedescendant','suggestion-'+completion.index)
-}
-
-function insert(text,from=src.selectionStart,to=src.selectionEnd,selectArg=false){
- hideSuggestions();remember()
+function insert(text,from=src.selectionStart,to=src.selectionEnd,selectArg=false,grouped=false){
+ hidePicker()
+ if(grouped)coalesce=''
+ else remember()
  src.setRangeText(text,from,to,'end')
  const m=selectArg&&text.match(/\(([a-zA-Z_]\w*|\d+)/)
  if(m)src.setSelectionRange(from+m.index+1,from+m.index+1+m[1].length)
@@ -1071,80 +1080,459 @@ function insert(text,from=src.selectionStart,to=src.selectionEnd,selectArg=false
  const line=src.value.slice(0,src.selectionEnd).split('\n').length
  if(line*25>src.scrollTop+src.clientHeight-18)src.scrollTop=line*25-src.clientHeight+24
 }
-function completeAt(index){
- if(!completion)return
- const {names,from,to,items}=completion
- insert(items.get(names[index]),from,to,true)
-}
+// Only the editor knows about :queries. The script receives a Unicode literal.
 const commentStart=/#(?!\uFE0F?\u20E3)/
-function suggestAtCaret(){
- if(composing||src.selectionStart!==src.selectionEnd)return
- const prefix=src.value.slice(0,src.selectionStart)
- if(!/[a-z_]\w+$/i.test(prefix)||prefix.split('\n').at(-1).match(commentStart))return
-  const target=$('syntax'),walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT)
-  let remaining=src.selectionStart,node
-  while(node=walker.nextNode()){
-    if(remaining<=node.length)break
-    remaining-=node.length
-  }
-  if(!node||remaining===0)return
-  const end=document.createRange()
-  end.setStart(node,Math.max(0,remaining-1));end.setEnd(node,remaining)
-  const rect=end.getBoundingClientRect(),area=code.getBoundingClientRect()
-
- suggestions(rect)
-}
-function suggestions(rect){
-  hideSuggestions()
-  const pos=src.selectionStart
-  if(src.selectionEnd!==pos||/[\w(]/.test(src.value.charAt(pos)))return
-  const line=src.value.slice(0,pos).split(/[;\n]/).at(-1)
-  const prefix=line.match(/\b[a-zA-Z_]\w+$/)?.[0]
-  if(!prefix||line.match(commentStart))return
-
- const items=new Map(Object.entries(examples))
- // A pipe supplies exactly one argument, so don't complete to an applied sticker.
- if(/\|>\s*\w+$/.test(line)){
-   for(const k of ['mirror','flip','halfturn','reverse','id','y','n','yhand','nhand','yring','nring','abs','cos','sin','sqrt','exp','ln','floor','ceil','round'])items.set(k,k)
-   for(const k of ['rotate','spin','delay','speed','freeze','warp','move','scale'])items.set(k,examples[k].replace('(yes,','(_,'))
-   items.set('iterate','iterate(y, 3)')
-   items.set('compose','compose(y, n)')
-   items.set('combine','combine(yface, yhand)')
-   for(const k of ['true','false','if','pi','yes','no','yface','nface','ysign','nsign','overlay'])items.delete(k)
- }
- for(const stmt of statements(src.value.slice(0,pos))){
-   const j=stmt.findIndex(t=>t.v==='=')
-   if(j>0)items.set(stmt[0].v,stmt[0].v)
- }
- const names=[...items.keys()].filter(k=>k.startsWith(prefix)&&k!==prefix).slice(0,5)
-  if(!names.length)return
-  completion={items,names,from:pos-prefix.length,to:pos,index:0}
-  suggest.replaceChildren()
-  names.forEach((name,i)=>{
-    const btn=make(suggest,'button','')
-    btn.tabIndex=-1;btn.id='suggestion-'+i;btn.setAttribute('role','option')
-    make(btn,'span',items.get(name))
-    make(btn,'kbd','Tab')
-    btn.onpointerdown=e=>{e.preventDefault();completeAt(i)}
-  })
-  selectSuggestion(0)
-  suggest.hidden=false
-  const area=code.getBoundingClientRect(),y=rect.bottom-area.top+5
-  suggest.style.left=clamp(rect.left-area.left-18,6,area.width-suggest.offsetWidth-6)+'px'
-  suggest.style.top=Math.max(0,y+suggest.offsetHeight>area.height?rect.top-area.top-suggest.offsetHeight-5:y)+'px'
-}
-src.addEventListener('keydown',e=>{
-  if(!completion||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    e.preventDefault();selectSuggestion(completion.index+(e.key==='ArrowUp'?-1:1))
-  }else if(e.key==='Tab'&&!e.shiftKey){
-    e.preventDefault();completeAt(completion.index)
-  }else if(e.key!=='Shift')hideSuggestions()
+const emojiCatalog=`㊗️ 祝 贺 恭喜 congratulations congrats
+㊙️ 秘 密 secret
+🈚 无 没有 nothing none
+🈶 有 存在 have
+🉑 可 可以 ok acceptable
+🈲 禁 禁止 forbidden
+✅ 对 勾 通过 yes check correct
+❌ 错 叉 否 no cross wrong
+⭕ 圈 圆 circle
+❓ 问号 疑问 question
+❗ 感叹号 惊叹 exclamation
+💯 满分 一百 100 hundred
+😂 笑 笑哭 大笑 laugh joy tears
+🤣 笑 滚 笑死 rofl laughing
+😭 哭 大哭 流泪 cry sob
+🥺 可怜 委屈 拜托 please pleading
+😎 墨镜 酷 cool sunglasses
+🤔 思考 想 thinking think
+🙃 倒脸 倒笑 upside_down
+😅 汗笑 尴尬 sweat_smile
+🥳 派对 生日 party celebrate
+🤡 小丑 clown
+💀 骷髅 头骨 死 skull dead
+👻 鬼 幽灵 ghost
+👍 赞 点赞 好 棒 thumbs_up like good
+👎 踩 差评 坏 thumbs_down dislike bad
+👌 好 手势 ok ok_hand
+🙏 合十 拜托 谢谢 pray thanks please
+👏 鼓掌 拍手 clap
+💪 加油 肌肉 力量 flex strong
+🤝 握手 合作 handshake
+🫵 你 指 you point
+❤️ 爱心 红心 心 爱 heart love red
+💔 心碎 伤心 broken_heart
+🔥 火 火焰 热 fire hot flame
+✨ 闪 闪光 星星 sparkles
+🎉 庆祝 礼花 恭喜 party tada
+💥 爆炸 碰撞 boom explosion
+💢 生气 怒 anger
+💡 灯泡 灵感 idea bulb
+🌹 玫瑰 花 rose flower
+🍉 西瓜 吃瓜 watermelon
+🐶 狗 小狗 汪 dog puppy
+🐱 猫 小猫 喵 cat kitty
+🐧 企鹅 penguin
+🐟 鱼 摸鱼 fish
+🌚 黑脸 月亮 new_moon
+⭐ 星 星星 star
+😀 笑脸 开心 grin smile
+😄 微笑 开心 smile happy
+😁 咧嘴笑 露齿 grin
+😆 眯眼笑 哈哈 laugh
+🙂 微笑 smile slight
+😊 害羞 微笑 blush
+😇 天使 光环 angel halo
+😉 眨眼 wink
+😍 花痴 爱心眼 heart_eyes
+🥰 喜欢 爱心 love hearts
+😘 飞吻 亲亲 kiss
+😚 亲亲 kissing
+😋 好吃 美味 yum
+😛 吐舌 tongue
+😜 调皮 吐舌 wink tongue
+🤪 疯 crazy zany
+🤑 钱 发财 money rich
+🤗 抱抱 hug
+🤭 捂嘴 偷笑 giggle
+🫢 惊讶 捂嘴 gasp
+🫣 偷看 害怕 peek
+🤫 嘘 安静 shh quiet
+🫡 敬礼 收到 salute
+🤐 闭嘴 拉链 zip
+🤨 挑眉 怀疑 eyebrow
+😐 无语 冷漠 neutral
+😑 无奈 面无表情 expressionless
+🫠 融化 化了 melt
+😏 坏笑 得意 smirk
+😒 嫌弃 不爽 unamused
+🙄 白眼 无语 roll_eyes
+😬 龇牙 尴尬 grimace
+😮‍💨 叹气 呼气 sigh
+🤥 说谎 骗人 lie
+😌 放松 relieved
+😔 难过 低头 sad
+😪 困 sleepy
+🤤 流口水 馋 drool
+😴 睡觉 困 sleep zzz
+😷 口罩 mask
+🤒 发烧 生病 sick fever
+🤕 受伤 绷带 hurt
+🤢 恶心 想吐 sick nausea
+🤮 呕吐 吐 vomit
+🤧 喷嚏 感冒 sneeze
+🥵 热 流汗 hot
+🥶 冷 冰 cold
+😵 晕 dizzy
+🤯 爆炸头 震惊 mind_blown
+🤠 牛仔 cowboy
+🥸 伪装 胡子 disguise
+🤓 眼镜 书呆子 nerd
+🧐 单片眼镜 观察 monocle
+😕 困惑 confused
+😟 担心 worried
+☹️ 难过 frown
+😮 惊讶 wow surprised
+😲 震惊 astonished
+😳 脸红 害羞 blush
+🥹 感动 含泪 tears
+😨 害怕 恐惧 fear
+😰 紧张 冷汗 anxious
+😢 流泪 哭 cry tear
+😱 尖叫 惊恐 scream
+😞 失望 disappointed
+😓 汗 尴尬 sweat
+😩 疲惫 tired
+🥱 哈欠 无聊 yawn
+😤 哼 生气 huff
+😡 愤怒 生气 angry rage
+🤬 骂人 脏话 curse
+😈 恶魔 坏笑 devil
+👿 魔鬼 生气 imp
+☠️ 骷髅 危险 skull danger
+💩 便便 屎 poop
+👽 外星人 alien
+👾 怪兽 像素 alien monster
+🤖 机器人 robot
+😸 猫笑 cat smile
+😹 猫哭笑 cat joy
+😻 爱心猫 cat love
+🙀 震惊猫 cat scream
+🙈 捂眼 猴 see_no_evil
+🙉 捂耳 猴 hear_no_evil
+🙊 捂嘴 猴 speak_no_evil
+👋 挥手 再见 wave bye
+✋ 举手 停 stop hand
+✌️ 胜利 耶 victory peace
+🤞 祈愿 交叉手指 luck fingers_crossed
+🤟 爱你 love_you
+🤘 摇滚 rock
+🤙 电话 六 call
+🤏 一点 捏 pinch
+👈 左 指 left
+👉 右 指 right
+👆 上 指 up
+👇 下 指 down
+☝️ 第一 指 one
+✊ 拳头 加油 fist
+👊 出拳 punch
+🤛 左拳 left_fist
+🤜 右拳 right_fist
+🙌 举手 万岁 raise_hands
+🫶 比心 爱 heart_hands
+✍️ 写字 记录 write
+👀 眼睛 看 eyes look
+👁️ 眼 eye
+🧠 大脑 脑子 brain
+👂 耳朵 听 ear
+👃 鼻子 nose
+👄 嘴巴 mouth
+👅 舌头 tongue
+👑 皇冠 国王 crown
+👨‍💻 男程序员 电脑 coder man_technologist
+👩‍💻 女程序员 电脑 coder woman_technologist
+🤦 捂脸 无语 facepalm
+🤷 摊手 不知道 shrug
+🙅 拒绝 不行 no stop
+🙆 同意 可以 ok yes
+🙋 举手 提问 raise_hand
+🏃 跑 逃 run
+🐭 老鼠 mouse
+🐹 仓鼠 hamster
+🐰 兔子 rabbit
+🦊 狐狸 fox
+🐻 熊 bear
+🐼 熊猫 panda
+🐨 考拉 koala
+🐯 老虎 tiger
+🦁 狮子 lion
+🐮 牛 cow
+🐷 猪 pig
+🐸 青蛙 frog
+🐵 猴子 monkey
+🐔 鸡 chicken
+🐤 小鸡 chick
+🦆 鸭子 duck
+🦉 猫头鹰 owl
+🐺 狼 wolf
+🦄 独角兽 unicorn
+🐝 蜜蜂 bee
+🦋 蝴蝶 butterfly
+🐛 虫 bug
+🐢 乌龟 turtle
+🐍 蛇 snake
+🐉 龙 dragon
+🐙 章鱼 octopus
+🦀 螃蟹 crab
+🐳 鲸鱼 whale
+🐬 海豚 dolphin
+🦈 鲨鱼 shark
+🐈‍⬛ 黑猫 black_cat
+🍀 四叶草 幸运 clover luck
+🌵 仙人掌 cactus
+🌲 松树 tree
+🌱 发芽 幼苗 seedling
+🌸 樱花 花 cherry_blossom
+🌻 向日葵 sunflower
+🍁 枫叶 maple
+🍄 蘑菇 mushroom
+🍎 苹果 apple
+🍊 橘子 橙 orange
+🍋 柠檬 lemon
+🍌 香蕉 banana
+🍇 葡萄 grapes
+🍓 草莓 strawberry
+🍑 桃子 peach
+🍅 番茄 tomato
+🌶️ 辣椒 pepper
+🥚 鸡蛋 egg
+🍔 汉堡 burger
+🍟 薯条 fries
+🍕 披萨 pizza
+🍜 面 拉面 noodles ramen
+🍚 米饭 rice
+🍣 寿司 sushi
+🍿 爆米花 popcorn
+🍦 冰淇淋 ice_cream
+🎂 生日蛋糕 cake birthday
+🍬 糖果 candy
+☕ 咖啡 coffee
+🧋 奶茶 bubble_tea
+🍻 啤酒 干杯 beer cheers
+☀️ 太阳 晴天 sun
+🌙 月亮 月牙 moon
+🌍 地球 世界 earth world
+🌈 彩虹 rainbow
+☁️ 云 cloud
+⚡ 闪电 电 lightning
+❄️ 雪花 snow
+💧 水滴 water
+🌊 海浪 wave
+🌪️ 龙卷风 tornado
+🚀 火箭 发射 rocket
+🚗 汽车 car
+🚲 自行车 bike
+✈️ 飞机 plane
+🚄 高铁 train
+🏠 房子 家 home
+⚽ 足球 soccer football
+🏀 篮球 basketball
+🏆 奖杯 冠军 trophy
+🥇 金牌 gold
+🥈 银牌 silver
+🥉 铜牌 bronze
+🎮 游戏 手柄 game
+🎲 骰子 dice
+🎯 靶心 目标 target
+🎵 音符 音乐 music
+🎤 麦克风 唱歌 mic
+🎧 耳机 headphones
+🎁 礼物 gift
+🎈 气球 balloon
+💣 炸弹 bomb
+💰 钱袋 money
+💎 钻石 宝石 diamond
+📷 相机 camera
+📱 手机 phone
+💻 电脑 computer
+⌨️ 键盘 keyboard
+🔍 搜索 放大镜 search
+🔒 锁 lock
+🔑 钥匙 key
+🔔 铃铛 通知 bell
+⏰ 闹钟 alarm
+📚 书 学习 books
+📝 笔记 note
+📌 图钉 pin
+🗑️ 垃圾桶 trash
+⚙️ 齿轮 设置 gear
+🔨 锤子 hammer
+💤 睡觉 zzz
+💬 对话 消息 chat
+💕 两颗心 hearts
+🧡 橙心 heart orange
+💛 黄心 heart yellow
+💚 绿心 heart green
+💙 蓝心 heart blue
+💜 紫心 heart purple
+🖤 黑心 heart black
+🤍 白心 heart white
+⚠️ 注意 警告 warning
+🚫 禁止 禁 no
+🆗 可以 好 ok
+🆘 求救 sos
+🔴 红圆 red circle
+🟢 绿圆 green circle
+🔵 蓝圆 blue circle
+⬆️ 上箭头 up
+⬇️ 下箭头 down
+⬅️ 左箭头 left
+➡️ 右箭头 right`.split('\n').map(line=>{
+ const [glyph,...words]=line.split(' ')
+ return {glyph,words,label:words[0]+' · '+words.find(w=>/^[a-z0-9]/.test(w)).replaceAll('_',' ')}
 })
-for(const type of ['blur','pointerdown','scroll','compositionstart'])src.addEventListener(type,hideSuggestions)
+const picker=$('emojiPicker'),grid=$('emojiGrid'),search=$('emojiSearch'),trigger=$('pickEmoji')
+let picking=null
+function hidePicker(resume=false){
+ if(!picking)return
+ const {inline,input}=picking
+ input.removeAttribute('aria-activedescendant')
+ trigger.setAttribute('aria-expanded','false')
+ picking=null;picker.hidden=true
+ if(resume&&inline)scheduleUpdate()
+}
+function dismissPicker(){
+ hidePicker(true)
+ src.focus({preventScroll:true})
+}
+function chooseEmoji(index){
+ if(!picking)return
+ const {from,to,items}=picking
+ if(!items[index])return
+ const checkpoint=undoStack.indexOf(picking.undo)
+ if(checkpoint>=0)undoStack.length=checkpoint+1
+ insert(items[index].glyph,from,to,false,checkpoint>=0)
+}
+function selectEmoji(i){
+ const n=picking.items.length
+ if(!n)return
+ grid.children[picking.index]?.setAttribute('aria-selected','false')
+ picking.index=(i+n)%n
+ const el=grid.children[picking.index]
+ el.setAttribute('aria-selected','true')
+ picking.input.setAttribute('aria-activedescendant',el.id)
+ $('emojiName').textContent=el.title
+ const y=el.offsetTop-grid.offsetTop
+ if(y<grid.scrollTop)grid.scrollTop=y-4
+ if(y+el.offsetHeight>grid.scrollTop+grid.clientHeight)grid.scrollTop=y+el.offsetHeight-grid.clientHeight+4
+}
+function positionPicker(){
+ if(!picking)return
+ const {width,height,left,top}=code.getBoundingClientRect()
+ let x=width-picker.offsetWidth-6,y=6,space=height-12,above=false
+ if(picking.inline){
+   // Match the textarea's UTF-16 selection to its highlighted mirror.
+   const walker=document.createTreeWalker($('syntax'),NodeFilter.SHOW_TEXT)
+   let at=picking.to,node
+   while(node=walker.nextNode()){
+     if(at<=node.length)break
+     at-=node.length
+   }
+   if(!node)return
+   const range=document.createRange()
+   range.setStart(node,at);range.collapse(true)
+   const rect=range.getBoundingClientRect()
+   x=clamp(rect.left-left-12,6,width-picker.offsetWidth-6)
+   above=rect.top-top>height-(rect.bottom-top)
+   y=above?rect.top-top-6:rect.bottom-top+6
+   space=(above?y:height-y)-6
+ }
+ const rows=clamp(Math.floor((space-46)/38),1,5)
+ grid.style.maxHeight=rows*38+8+'px'
+ picker.style.left=x+'px'
+ picker.style.top=clamp(above?y-picker.offsetHeight:y,4,height-picker.offsetHeight-4)+'px'
+}
+function filterEmoji(query){
+ const q=query.trim().toLowerCase().replace(/^[:：]/,'').replace(/[ -]/g,'_')
+ const exact=[],prefix=[],contains=[]
+ for(const item of emojiCatalog){
+   const {words,glyph}=item
+   if(!q||words.includes(q)||glyph===q)exact.push(item)
+   else if(words.some(w=>w.startsWith(q)))prefix.push(item)
+   else if(words.some(w=>w.includes(q))||glyph.includes(q))contains.push(item)
+ }
+ const items=picking.items=exact.concat(prefix,contains)
+ picking.index=-1
+ picking.input.removeAttribute('aria-activedescendant')
+ $('emojiName').textContent=''
+ $('emojiCount').textContent=items.length
+ $('emojiEmpty').hidden=!!items.length
+ grid.hidden=!items.length
+ const fragment=document.createDocumentFragment()
+ for(const [i,{glyph,label}] of items.entries()){
+   const b=make(fragment,'button',glyph)
+   b.id='emoji-'+i;b.tabIndex=-1;b.title=label
+   b.setAttribute('role','option');b.setAttribute('aria-label',glyph+' '+label)
+ }
+ grid.replaceChildren(fragment);grid.scrollTop=0
+ if(!picking.inline)positionPicker()
+ selectEmoji(0)
+}
+function openPicker(inline,from,to,query){
+ hidePicker()
+ picking={inline,from,to,input:inline?src:search}
+ picker.hidden=false;search.hidden=inline;$('emojiName').hidden=!inline
+ trigger.setAttribute('aria-expanded','true')
+ if(!inline){search.value=query;search.focus({preventScroll:true})}
+ filterEmoji(query)
+}
+function emojiQuery(){
+ if(src.selectionStart!==src.selectionEnd||src.value.length>8000)return null
+ const to=src.selectionEnd,line=src.value.slice(0,to).split('\n').at(-1)
+ const m=line.match(/[:：]([\p{L}\p{M}\d_-]*)$/u)
+ if(!m||commentStart.test(line))return null
+ return {from:to-m[0].length,to,query:m[1]}
+}
+trigger.onclick=()=>{
+ if(picking){dismissPicker();return}
+ const q=emojiQuery()
+ openPicker(false,q?.from??src.selectionStart,src.selectionEnd,q?.query??'')
+}
+$('closeEmoji').onclick=dismissPicker
+search.oninput=()=>filterEmoji(search.value)
+grid.onmousedown=e=>e.preventDefault()
+grid.onclick=e=>{
+ const b=e.target.closest('button')
+ if(b)chooseEmoji([...grid.children].indexOf(b))
+}
+function pickerKey(e){
+ if(!picking||e.target!==picking.input||e.isComposing||composing||e.keyCode===229||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key==='Escape'){e.preventDefault();dismissPicker();return}
+ if(e.shiftKey){if(e.key!=='Shift')hidePicker(true);return}
+ if(e.key==='Enter'||e.key==='Tab'){
+   if(!picking.items.length){hidePicker(true);return}
+   e.preventDefault();chooseEmoji(picking.index);return
+ }
+ if(!e.key.startsWith('Arrow'))return
+ e.preventDefault()
+ if(!picking.items.length)return
+ const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length
+ const i=picking.index,n=picking.items.length
+ const first=i%cols,last=first+Math.floor((n-1-first)/cols)*cols
+ const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i===first?last:i-cols,ArrowDown:i===last?first:i+cols}
+ selectEmoji(next[e.key])
+}
+src.addEventListener('keydown',pickerKey)
+search.addEventListener('keydown',pickerKey)
+src.setAttribute('aria-controls',grid.id)
+for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
+ if(!picking||picker.contains(e.target)||e.target===trigger)return
+ if(type==='focusin'&&e.target===picking.input)return
+ hidePicker(true)
+})
+document.addEventListener('selectionchange',()=>{
+ if(picking?.inline&&!composing&&document.activeElement===src&&
+    (src.selectionStart!==picking.to||src.selectionEnd!==picking.to))hidePicker(true)
+})
+new ResizeObserver(positionPicker).observe(code)
+src.addEventListener('scroll',positionPicker)
 
 function editRange(from,to,value,start,end=start){
- remember();hideSuggestions()
+ remember();hidePicker()
  src.setRangeText(value,from,to)
  src.setSelectionRange(start,end)
  scheduleUpdate()
@@ -1184,7 +1572,7 @@ document.addEventListener('keydown',e=>{
  if(e.isComposing||e.defaultPrevented||e.altKey)return
  const key=e.key.toLowerCase()
  if(e.ctrlKey||e.metaKey){
-   if(e.target===$('find'))return
+   if(e.target===$('find')||e.target===search)return
    if(key==='s'||key==='o'){e.preventDefault();if(!e.repeat)$(key==='s'?'save':'openBtn').click()}
    if(['z','y'].includes(key)){e.preventDefault();historyStep(key==='z'&&!e.shiftKey)}
    if(e.target===src&&key==='/'){e.preventDefault();commentSelection()}
@@ -1215,7 +1603,7 @@ function describe(){
  statusBar.classList.toggle('error',!!lastError)
  const msg=lastError?.message||''
  const location=lastError?.sourceLine?tr('行 '+lastError.sourceLine+' 列 '+lastError.column+' · ','Line '+lastError.sourceLine+', Col '+lastError.column+' · '):''
- $('msg').textContent=lastError?location+translateError(msg):ok?tr('就绪','Ready'):tr('计算中…','Measuring…')
+ $('msg').textContent=lastError?location+translateError(msg):ok?tr('就绪','Ready'):picking?.inline?tr('方向键选择 · Enter / Tab 插入 · Esc 关闭','Arrows to select · Enter / Tab to insert · Esc to close'):tr('计算中…','Measuring…')
  $('loop').textContent=lastError?tr('已暂停','Paused'):period()+tr(' 秒',' s')
  for(const k of exportIds)$(k).disabled=!ok||!!job
  for(const k of ['play','earlier','later','seek'])$(k).disabled=!ok||!!job
@@ -1238,6 +1626,7 @@ function scheduleUpdate(immediate=false){
  clearTimeout(editTimer);clearTimeout(draftTimer)
  draftTimer=setTimeout(saveDraft,600)
  ok=false;lastError='';setErrorLine();updateEditor();describe();scheduleFrame()
+ if(picking?.inline){positionPicker();return}
  if(composing)return
  if(immediate)update(version)
  else editTimer=setTimeout(()=>update(version),130)
@@ -1459,7 +1848,7 @@ function snippet(pattern){
  insert(value,src.selectionStart,src.selectionEnd,!selection)
  src.scrollIntoView({block:'nearest'})
 }
-const commonEmoji='㊗️ ㊙️ 🈚 🈶 🉑 🈲 ✅ ❌ ⭕ ❓ ❗ 💯 😂 🤣 😭 🥺 😎 🤔 🙃 😅 🥳 🤡 💀 👻 👍 👎 👌 🙏 👏 💪 🤝 🫵 ❤️ 💔 🔥 ✨ 🎉 💥 💢 💡 🌹 🍉 🐶 🐱 🐧 🐟 🌚 ⭐'.split(' ')
+const commonEmoji=emojiCatalog.slice(0,48).map(item=>item.glyph)
 function buildManual(){
  const host=$('manual'),opened=[...host.children].map(c=>c.open)
  host.replaceChildren()
@@ -1661,7 +2050,7 @@ function language(){
  for(const [q,cn,en] of [
  ['#save','保存脚本','Save script'],['#openBtn','打开脚本','Open script'],['#copyCode','复制','Copy'],
  ['#scriptLabel','脚本','Script'],['#previewLabel','预览','Preview'],['#goto','定位','Jump'],
- ['#undo','撤销','Undo'],['#redo','重做','Redo'],['#cancel','取消','Cancel'],
+ ['#pickEmoji','表情','Emoji'],['#undo','撤销','Undo'],['#redo','重做','Redo'],['#cancel','取消','Cancel'],
  ['#exportLabel','导出设置','Export settings'],['#docs>summary','使用手册','Manual'],
  ['#basicList .heading span','组件与基础语法','Components & Basics'],['#examplesList .heading span','示例','Examples'],
  ['#copyManual','复制手册','Copy manual'],['#copyAI','复制 AI 提示词','Copy AI prompt'],
@@ -1676,6 +2065,11 @@ function language(){
  for(const [k,cn,en] of [['earlier','上一帧','Previous frame'],['later','下一帧','Next frame'],
  ['repeat','循环播放','Loop'],['seek','播放进度','Seek'],['back','切换预览背景','Preview background'],
  ['theme','切换明暗主题','Toggle theme'],['find','搜索手册','Search manual']])hint(k,tr(cn,en))
+ hint('pickEmoji',tr('插入表情（输入 : 搜索）','Insert emoji (type : to search)'))
+ hint('closeEmoji',tr('关闭','Close'))
+ $('emojiSearch').placeholder=tr('搜索表情，例如 笑、fire','Search emoji, e.g. laugh')
+ hint('emojiSearch',$('emojiSearch').placeholder)
+ $('emojiEmpty').textContent=tr('没有匹配的表情','No matching emoji')
  $('find').placeholder=tr('搜索手册…','Search manual…')
  $('credit').textContent=tr('编辑器、预览与导出贡献','Editor, preview & export contributions by')
  src.setAttribute('aria-label',tr('脚本编辑器','Script editor'))
