@@ -9,14 +9,35 @@ const assert=require('node:assert/strict')
  try{
    const page=await browser.newPage({viewport:{width:1350,height:850}})
    page.setDefaultTimeout(10000)
-   const errors=[]
+   const errors=[],requests=[]
+   page.on('request',r=>requests.push(r.url()))
    page.on('pageerror',e=>errors.push(e.message))
    const file=pathToFileURL(path.resolve(__dirname,'..','YES-NO.html')).href
    await page.goto(file)
-   await page.waitForFunction(()=>ok&&extras.length===4&&cards[0].scene)
+   await page.waitForFunction(()=>ok)
+   assert.equal(await page.locator('#manual details[open]').count(),0)
+   assert.equal(await page.locator('.heading[aria-expanded=false]').count(),2)
+   assert.match(await page.locator('#pos').innerText(),/行 1 列 1/)
+   for(const id of ['basicList','examplesList']){
+     const heading=page.locator('#'+id+' .heading')
+     await heading.click()
+     assert.equal(await page.locator('#'+id+' article[hidden]').count(),0)
+     await heading.click()
+   }
    const results=await page.evaluate(()=>{
      const check=(v,m)=>{if(!v)throw Error(m)}
      const node=s=>graph(compile(s))
+     for(const glyph of [...commonEmoji,'👩🏽‍💻','👨‍👩‍👧‍👦','🇨🇳','🏳️‍🌈','1️⃣','*️⃣','#️⃣','❤']){
+       const pair=node(glyph+' + '+glyph+' # after')
+       check(pair.children[0]===pair.children[1]&&pair.children[0].children.length===0,glyph)
+       const line=glyph+' + missing'
+       try{node(line);throw Error('no error')}catch(e){
+         check(e.column===5&&e.offset===glyph.length+3,'position '+glyph)
+       }
+     }
+     node('sum(0, 7, i => rotate(move(🔥, 2, 0), i*pi/4))')
+     node('if(2*3 == 6, #️⃣, 1️⃣)')
+     check(!('qq' in api())&&!('extra' in api()),'legacy assets')
      const conditions=[
        '-2^2 == -4','2^3^2 == 512','-1 % 5 == 4','1 + 2*3 == 7',
        'sum(1, 10, i => i^2) == 385','sum(-2, 2)(i => i) == 0',
@@ -28,7 +49,7 @@ const assert=require('node:assert/strict')
      ]
      for(const x of conditions)node('if('+x+', yes, 1/0)')
      for(const script of ['sum(1,0,id)','sum(0,256,id)','sum(0,1,i=>if(i==0,1,no))',
-       'if(0, yes, no)','yes + 1','yes | y','qq(123)','extra(42)','warp(yes, 2)',
+       'if(0, yes, no)','yes + 1','yes | y','qq(478)','qq(14)','🔥🔥','🍉 + 2','extra(42)','warp(yes, 2)',
        'if(yes==no, no, yes)','iterate(y, 257, no)','1/0','yes; no)']){
        let failed=false
        try{node(script)}catch{failed=true}
@@ -47,7 +68,7 @@ const assert=require('node:assert/strict')
        return paintTest.toDataURL()
      }
      for(const [a,b] of [
-       ['qq(478)','yes'],['qq(479)','no'],['invert(yes)','halfturn(yes)'],
+       ['y(㊗️)','combine(yface,yhand,yring(㊗️))'],['🔥 |> mirror','mirror(🔥)'],['invert(yes)','halfturn(yes)'],
        ['orbit(yes, pi)','rotate(yes, pi)'],['repeat(y, 2, no)','iterate(y, 2, no)'],
        ['yes + no |> mirror','mirror(overlay(yes,no))'],
        ['warp(yes, t => 2*t)','speed(yes, 2)'],
@@ -55,6 +76,10 @@ const assert=require('node:assert/strict')
        ['f(x) =\n  x\n  |> mirror\n  |> y\nf(yes)','y(mirror(yes))'],
        ['a = yes; f(x) = a; a = no; f(1)','yes']
      ])check(pixels(a)===pixels(b),a)
+     const blank=document.createElement('canvas')
+     blank.width=blank.height=120
+     for(const glyph of commonEmoji)check(pixels(glyph)!==blank.toDataURL(),glyph)
+     check(pixels('spin(🔥, 2)',0)!==pixels('spin(🔥, 2)',.5),'rotation')
      for(const s of Object.values(samples))node(s.replaceAll('iterate(','repeat('))
      for(const card of cards){
        buildThumb(card)
@@ -64,7 +89,7 @@ const assert=require('node:assert/strict')
    })
    console.log('DSL, aliases, pixels and gallery',results)
    const edit=page.locator('#src')
-   await page.locator('#templates article:last-child .thumb').click()
+   await page.locator('#templates [data-community] .thumb').click()
    await page.waitForFunction(()=>ok&&src.value===community)
    await page.evaluate(()=>{src.scrollTop=src.scrollHeight;src.scrollLeft=src.scrollWidth})
    await page.waitForTimeout(160)
@@ -90,7 +115,22 @@ const assert=require('node:assert/strict')
    assert.equal(await edit.inputValue(),'yes |> rotate(_, pi/4)')
    await edit.fill('foo = mirror\nf');await edit.press('o');await edit.press('Tab')
    assert.equal(await edit.inputValue(),'foo = mirror\nfoo')
-   await edit.fill('yes')
+   await edit.fill('y(yes)')
+   await edit.evaluate(el=>el.setSelectionRange(2,5))
+   await page.locator('#find').fill('㊗️')
+   assert.equal(await page.locator('.emoji-list button:visible').count(),48)
+   await page.locator('.emoji-list button').first().click()
+   assert.equal(await edit.inputValue(),'y(㊗️)')
+   await page.locator('#undo').click()
+   assert.equal(await edit.inputValue(),'y(yes)')
+   await page.locator('#find').fill('')
+   await edit.fill('👩🏽‍💻 + 🍉')
+   await page.waitForFunction(()=>$('pos').textContent==='行 1 列 6')
+   await edit.fill('🔥 👩🏽‍💻')
+   await page.waitForFunction(()=>lastError?.column===3)
+   await page.locator('#goto').click()
+   assert.equal(await edit.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),'👩🏽‍💻')
+   await edit.fill('spin(y(㊗️), 1)')
    await page.waitForFunction(()=>ok)
    await page.locator('#lang').click()
    assert.equal(await page.locator('#manual .legacy').count(),3)
@@ -99,6 +139,11 @@ const assert=require('node:assert/strict')
    await page.locator('#find').fill('')
    for(const width of [320,390,760,768,1024,1100,1400]){
      await page.setViewportSize({width,height:820})
+     await page.waitForFunction(()=>['templates','basics'].every(id=>{
+       const host=$(id),row=[...host.children].filter(el=>!el.hidden)
+       return row.length===getComputedStyle(host).gridTemplateColumns.split(' ').length&&
+         (id!=='templates'||row.at(-1).hasAttribute('data-community'))
+     }))
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width)
    }
    console.log('Editor, scroll, undo, manual, mobile OK')
@@ -120,13 +165,10 @@ const assert=require('node:assert/strict')
    }
    await page.locator('#apng').click();await page.locator('#cancel').click()
    await page.waitForFunction(()=>!job&&$('notice').textContent.includes('cancelled'))
-   await edit.fill('mirror(no)');await page.waitForTimeout(720)
-   await page.reload();assert.equal(await edit.inputValue(),'mirror(no)')
-   await page.route('**/YES-NO-Extras.js',r=>r.abort())
-   await page.reload()
-   await page.waitForFunction(()=>ok&&!extras.length)
-   await edit.fill('extra(1)')
-   await page.waitForFunction(()=>$('msg').textContent.includes('YES-NO-Extras.js'))
+   await edit.fill('mirror(🔥)');await page.waitForTimeout(720)
+   await page.reload();assert.equal(await edit.inputValue(),'mirror(🔥)')
+   await page.waitForFunction(()=>ok)
+   assert.deepEqual(requests,[file,file])
    assert.deepEqual(errors,[])
    console.log('Cancel, draft and standalone OK')
  }finally{await browser.close()}

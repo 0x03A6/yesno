@@ -1,15 +1,15 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YES/NO by 0x03A6</title>
 <style>
 *{box-sizing:border-box;border-radius:0}
-:root{--ink:#101010;--blue:#193bea;--rule:1.5px solid var(--ink);--mono:Consolas,"Courier New",monospace}
-body{margin:0;font:15px/1.5 Arial,Helvetica,sans-serif;color:var(--ink);background:white}
+:root{--ink:#101010;--blue:#193bea;--rule:1.5px solid var(--ink);--cjk:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC","DengXian","SimHei";--mono:Consolas,"Courier New",var(--cjk),monospace;--sans:Arial,Helvetica,var(--cjk),sans-serif}
+body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);background:white}
 main{max-width:1180px;margin:auto;padding:0 36px 64px}
 header,.row,summary,.bar,.status{display:flex;align-items:center;gap:10px}
 header{padding:26px 0 22px}
-h1,h2,h3,p,pre{margin:0}h1{font:1000 30px/1 Arial;letter-spacing:-2px}
+h1,h2,h3,p,pre{margin:0}h1{font:1000 30px/1 var(--sans);letter-spacing:-2px}
 svg{background:var(--blue);width:60px;height:32px}
 .push{margin-left:auto}
-button,select{font:600 14px Arial;appearance:none;background:white;color:var(--ink);padding:10px 15px;border:var(--rule);cursor:pointer}
+button,select{font:600 14px var(--sans);appearance:none;background:white;color:var(--ink);padding:10px 15px;border:var(--rule);cursor:pointer}
 button:hover,button.dark{background:var(--ink);color:white}button.dark:hover,.primary,button:hover.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 button:hover.primary{background:#001da9}button:disabled{opacity:.42;cursor:default}
 button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #638bff;outline-offset:2px}
@@ -18,7 +18,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .bar,.status{padding:12px 18px;font:700 12px/1.5 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
 .bar{border-bottom:1px solid #aaa}
 .editor .bar{border-color:#444}
-.bar button{font:500 13px var(--mono);padding:0;background:none;border:none;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.bar button{font:500 13px var(--sans);padding:0;background:none;border:none;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .bar button:hover{color:#b4c2ff}
 .editor .status{color:#c1ccff;border-top:1px solid #444;letter-spacing:0;text-transform:none;overflow-wrap:anywhere;font:14px/1.5 var(--mono)}
 .status.error{background:#ffdbd8;color:#8e1107}
@@ -63,15 +63,13 @@ button.dark:hover,button.primary:hover,#gif:hover{color:#fff;background:#0c259e}
 button:disabled{pointer-events:none}
 header{padding:22px 0 17px}
 header h1{font-size:34px}
-.stage{display:grid;grid-template-columns:minmax(250px,24%) minmax(0,1.3fr) minmax(310px,1fr);border:2px solid;min-height:475px}
-.stage:has(#docs:not([open])){grid-template-columns:48px minmax(0,1.2fr) minmax(310px,1fr)}
-#docs{margin:0;border:0;position:relative;min-width:0}
-#docs>summary{font-size:16px;padding:0 15px;height:47px;border-bottom:var(--rule)}
-#docs:not([open])>summary{writing-mode:vertical-rl;padding:14px 0;width:48px;height:100%;border:0}
-#docs:not([open])>summary:after{margin:auto 0 0}
-.book{position:absolute;inset:47px 0 0;display:flex;flex-direction:column}
-#find{padding:10px 12px;border:0;border-bottom:1px solid var(--thin);font:14px var(--mono);min-width:0}
-#manual{overflow:auto;flex:1;padding:0 13px 10px;overscroll-behavior:contain;scrollbar-width:thin}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(310px,1fr);border:2px solid;min-height:475px}
+.book{border-top:var(--rule)}
+.book>.row{background:var(--wash)}
+#find{padding:10px 14px;border:0;font:14px var(--sans);min-width:0}
+#find{flex:1;width:0;background:transparent}
+#manual{padding:0 18px 4px}
+#manual .entry{display:grid;grid-template-columns:minmax(150px,25%) 1fr;gap:15px;align-items:start;justify-items:start}
 #manual details{border:none;border-bottom:1px solid var(--thin);margin:0}
 #manual summary{font-size:15px;padding:10px 0;letter-spacing:0}
 #manual summary:after{font-size:18px}
@@ -81,9 +79,8 @@ header h1{font-size:34px}
 .entry button{font:700 13px/1.6 var(--mono);border:none;padding:0;color:var(--blue);text-align:left}
 .entry button:hover{background:transparent;text-decoration:underline}
 .entry.legacy{opacity:.78;border-top:1px dotted var(--thin)}
-.book .row{gap:0;border-top:var(--rule)}
-.book button:not(.entry button){border:0;flex:1;padding:11px 3px;font-size:12px}
-#copyAI{border-left:var(--rule)}
+.book>.row{gap:0;border-bottom:var(--rule)}
+.book>.row button{border:0;border-left:var(--rule);padding:11px 14px;font-size:13px}
 .bar{height:47px;padding:0 14px;gap:12px}
 .bar button:disabled{opacity:.45}
 .code{--g:46px;position:relative;overflow:hidden;flex:1;min-height:340px;background:#111}
@@ -117,7 +114,7 @@ header h1{font-size:34px}
 #board[data-bg=black]{background:#191919}
 #cv{width:min(100%,395px);aspect-ratio:1;max-width:100%}
 .controls{display:flex;align-items:center;gap:6px;padding:9px 10px;border-top:var(--rule);font:12px var(--mono);min-height:44px}
-.controls button,.bar #back{padding:4px 6px;font:600 13px var(--mono);min-width:25px}
+.controls button,.bar #back{padding:4px 6px;font:600 13px var(--sans);min-width:25px}
 #seek{min-width:24px;flex:1;accent-color:#193bea}
 #repeat[aria-pressed=true]{color:white;background:#193bea;border-color:#193bea}
 #clock{white-space:nowrap}
@@ -140,14 +137,8 @@ article .row{gap:6px;flex-wrap:wrap}
 #basics canvas{width:80px}
 footer{margin-top:25px;font:13px var(--mono);display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
 footer a{color:inherit}
-footer b{font:900 16px Arial}
+footer b{font:900 16px var(--sans)}
 @media(max-width:1070px){
- .stage,.stage:has(#docs:not([open])){grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr)}
- #docs{grid-column:1/-1;border-bottom:var(--rule)}
- #docs:has(.book)>summary,#docs:not([open])>summary{writing-mode:horizontal-tb;height:42px;border:0;width:auto;padding:0 14px}
- #docs:not([open])>summary:after{margin:0 0 0 auto}
- .book{position:static;max-height:310px;border-top:var(--rule)}
- #manual{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
  #basics,#templates{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
@@ -155,30 +146,48 @@ footer b{font:900 16px Arial}
  header{flex-wrap:wrap;gap:6px;padding:15px 0}
  header h1{font-size:23px}svg{width:39px;height:24px}
  header button{font-size:12px;padding:7px}
- .stage,.stage:has(#docs:not([open])){grid-template-columns:minmax(0,1fr)}
+ .stage{grid-template-columns:minmax(0,1fr)}
  .preview{border:0}.code{min-height:235px}#cv{width:min(80%,265px)}
  #basics,#templates{grid-template-columns:repeat(2,minmax(0,1fr))}
- #manual{display:block}
+ #manual .entry{display:block}
+ .book>.row button{padding:10px 7px;font-size:12px}
+ #manual{padding-inline:10px}
+ #find{padding-inline:8px;font-size:13px}
  .bar{height:40px;gap:8px;padding:0 10px}
  #src,#syntax{padding-inline:8px}
  article{padding:9px}.actions button{flex:auto}
  summary{font-size:18px;padding:12px}
- #pos{display:none}#clock{font-size:11px}
+ #pos{font-size:11px;letter-spacing:0}#clock{font-size:11px}
 }
 @media(max-width:450px){
  header h1{font-size:20px}header button{padding:7px 4px}header svg{display:none}
- #templates{grid-template-columns:1fr}
+ #templates .row{align-content:flex-start;min-height:62px}
+ #templates canvas{width:100px}
+ article h3{font-size:14px}
  .controls{padding:8px 5px;gap:4px}
 }
 @media(forced-colors:active){#syntax{visibility:hidden}#src{color:CanvasText}}
+
+.shelf{border:var(--rule);margin-top:18px}
+.shelf .heading{border:0;display:flex;text-align:left;width:100%;align-items:center;gap:12px;padding:16px 20px;font:bold 22px var(--sans)}
+.shelf .heading:hover{color:var(--blue);background:var(--paper)}
+.heading:after{content:'+';font:24px var(--mono)}
+.heading[aria-expanded=true]:after{content:'−'}
+.heading small{margin-left:auto;font:14px var(--sans);white-space:nowrap}
+#templates article{position:relative}
+#templates article small{font:12px var(--sans);margin-top:-6px}
+#templates article .thumb{margin-block:auto}
+#templates article pre{flex:none;height:110px}
+.emoji-list{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.emoji-list button{font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif;padding:5px;border:1px solid transparent}
+.emoji-list button:hover,.emoji-list button:focus-visible{outline:none;border-color:var(--blue);background:var(--wash);text-decoration:none}
+@media(max-width:760px){.shelf .heading{font-size:18px;padding:12px}.heading small{font-size:12px}.shelf .heading{gap:6px}}
 [hidden]{display:none!important}
 </style>
 <main><header><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 16l7 7L25 9M36 9l15 15M51 9L36 24" stroke="white" stroke-width="4" fill="none"/></svg><h1>YES/NO</h1><button id=lang class=push>English</button><button id=theme>◐</button><button id=openBtn>Open script</button><input type=file id=file accept=".txt,.yesno" hidden><button id=save class=dark>Save script</button></header>
 
 <div class=stage>
-<details open id=docs><summary>Manual</summary><div class=book>
-<input id=find type=search autocomplete=off><div id=manual></div>
-<div class=row><button id=copyManual>Copy manual</button><button id=copyAI>Copy AI prompt</button></div></div></details>
+
 <section class=editor><div class=bar><span id=scriptLabel>Script</span><span id=pos></span><button id=undo class=push>Undo</button><button id=redo>Redo</button><button id=copyCode>Copy</button></div>
 <div class=code><div id=activeLine></div><pre id=lines aria-hidden=true></pre><div class=clip><pre id=syntax aria-hidden=true></pre></div>
 <textarea id=src spellcheck=false wrap=off aria-label="Script" autocomplete=off autocapitalize=off autocorrect=off translate=no>pair = y . n
@@ -201,14 +210,20 @@ no
 
 <div class=actions id=actions><button id=png>PNG</button><button id=copyFrame>Copy PNG</button><button id=apng>APNG</button><span id=notice role=status></span></div></details>
 <div id=quick></div><div id=exportButtons class=row><button id=gif>GIF</button><span id=progress></span><button id=cancel hidden>Cancel</button></div></div>
-<details id=basicList open><summary>Components &amp; Basics</summary><div id=basics></div></details>
-<details id=examplesList open><summary>Examples</summary><div id=templates></div></details>
+<details open id=docs><summary>Manual</summary><div class=book>
+<div class=row><input id=find class=push type=search autocomplete=off><button id=copyManual>Copy manual</button><button id=copyAI>Copy AI prompt</button></div><div id=manual></div></div></details>
+<section id=basicList class=shelf>
+<button class=heading aria-expanded=false aria-controls=basics><span>Components &amp; Basics</span><small></small></button>
+<div id=basics></div>
+</section>
+<section id=examplesList class=shelf>
+<button class=heading aria-expanded=false aria-controls=templates><span>Examples</span><small></small></button>
+<div id=templates></div></section>
 <footer><b>by 0x03A6</b><span id=credit></span><a href="https://github.com/0x03A6/yesno/pull/1">zy839971925-zyy</a><a class=push href="https://github.com/0x03A6/yesno">GitHub ↗</a></footer></main>
 <script>
 'use strict'
 // YES/NO © 2026 0x03A6. Editor, gallery, export and pose cache adapted from
 // zy839971925-zyy's PR #1 (MIT). Third-party artwork retains its own rights.
-const extras=[]
 const $=id=>document.getElementById(id),src=$('src'),cv=$('cv'),tau=2*Math.PI
 const samples={...{"unanimous":"arm = move(yhand(ysign), 0.59, -0.32)\npair = overlay(arm, halfturn(arm))\nvote = overlay(pair, rotate(pair, pi/3), rotate(pair, -pi/3))\noverlay(nface, spin(vote, 2))",'sample1':"p(t) = sin(pi*t+pi/2)\npos(x) = (x + abs(x))/2\npop(x) = 1-(1-x)*(1-x)*(1-x)\nshow(x) = scale(x, t => pop(pos(p(t))))\nside(x) = scale(x, t => pop(pos(-p(t))))\noverlay(show(yes), side(mirror(no)))",'sample2':"branch(x) = overlay(yface, move(yhand(yring(x)), 0.35, -0.12), mirror(move(nhand(nring(x)), 0.35, -0.12)))\ngrow(x) = branch(delay(x, 0.23))\niterate(grow, 3)(no)","reply":"reply(x) = y(mirror(delay(n(x), 0.22)))\niterate(reply, 4)(no)",'sample3':"beat(t) = sin(pi*t)\na = rotate(move(yhand(ysign), 0.18, 0), t => 0.47*beat(t))\nb = mirror(rotate(move(nhand(nsign), 0.18, 0), t => -0.47*beat(t)))\noverlay(rotate(nface, t => 0.35*beat(t)), a, b)",'sample4':"ballot(k) = rotate(move(yhand(ysign), 0.59, -0.32), k*pi/3)\nwheel = overlay(ballot(0), ballot(1), ballot(2), ballot(3), ballot(4), rotate(move(nhand(nsign), 0.59, -0.32), -pi/3))\noverlay(yface, rotate(wheel, t => 2*pi*t - 1.8*sin(pi*t)))"},'sample5':'y(n(y(n(yes))))','sample6':'yes','sample7':'no','sample8':'iterate(y, 9)(yes)','sample9':'combine(ysign, yhand, ysign)','sample10':'overlay(yface, yhand(ysign), mirror(nhand(nsign)))','sample11':'combine(nface, spin(yhand, 2), y(no))','sample12':'f(x) = y(delay(n(x), 0.18))\niterate(f, 4)(yes)','sample13':'arm = rotate(yhand, t => sin(2*pi*t)/2)\nf = combine(nface, arm)\nf(yring(no))','sample14':'f = combine(_, nhand, nsign)\nf(ysign)'}
 const titles=['Unanimous except for me','Firm convictions','One-person meeting','Yes, but no','Left brain vs. right brain','The last veto','Alternating stack','Yes','No','All yes','A sign holding a sign','Two minds','Around the face','Delayed relay','Custom arm','Partial application']
@@ -222,8 +237,7 @@ const reference={
 'Output':'Return one sticker as the last expression. Do not include JavaScript, imports, return statements or Markdown fences. A complete example follows.\npair = y . n\niterate(pair, 3)(yes)',
 'Types':'A sticker is a drawable animation. An arm is a function from a sticker to a sticker. Numeric transform arguments can also be functions of local time t in seconds. Example: rotate(no, t => sin(pi*t)/3).'},
 'Stickers':{
-'qq(id)':'Built-in QQ stickers. 478 = yes, 479 = no.',
-'extra(id)':'Optional sticker pack. Keep YES-NO-Extras.js beside the HTML file. Try y(extra(1)).',
+'Unicode Emoji':'Paste an emoji directly, without quotes. Each one is a static sticker. Try y(㊗️) or spin(💀, 2). Appearance and support depend on the device. Click an emoji to insert it.',
 'n(x)':'Put x inside a red sign held by a disapproving face. Requires one sticker. For the default, write no without parentheses.',
 'no':'A disapproving face holding a red cross.',
 'y(x)':'Put x inside a green sign held by an approving face. Requires one sticker. For the default, write yes without parentheses.',
@@ -297,8 +311,7 @@ const cnReference={
 '输出':'最后一条表达式必须得到一个表情。只输出脚本，不要附加 JavaScript、导入语句、return 或 Markdown 代码围栏。下面是完整示例。\npair = y . n\niterate(pair, 3)(yes)',
 '类型':'表情是可绘制的动画。手是接收一个表情并返回一个表情的函数。变换的数值参数也可以是时间函数，t 表示局部时间，单位为秒。例如 rotate(no, t => sin(pi*t)/3)。'},
 '表情':{
-'qq(id)':'内置 QQ 编号。478 为 yes，479 为 no。',
-'extra(id)':'扩展表情包。将 YES-NO-Extras.js 放到网页同目录，试试 y(extra(1))。',
+'Unicode Emoji':'直接粘贴表情，不用加引号。每个表情都是一张静态贴图，可以写 y(㊗️) 或 spin(💀, 2)。可用表情和外观取决于设备。点击下方表情即可插入。',
 'n(x)':'让不认同的脸举起带红框的 x。必须传入一个表情。要用默认表情，直接写 no，不加括号。',
 'no':'举红叉的「不对不对」。',
 'y(x)':'让认同的脸举起带绿框的 x。必须传入一个表情。要用默认表情，直接写 yes，不加括号。',
@@ -365,9 +378,6 @@ const errors={
  'sum needs all numbers or all stickers.':'sum 的结果须全为数或全为表情。',
  'sum expects a function as its third argument.':'sum 的第三个参数须为函数。',
  'warp expects a time function.':'warp 的第二个参数须为时间函数。',
- 'Unknown QQ sticker. Available IDs: 478, 479.':'内置 QQ 表情只有 478、479。',
- 'Unknown extra sticker.':'扩展表情包中没有这个编号。',
- 'Place YES-NO-Extras.js beside the HTML file and reload.':'请把扩展表情包 YES-NO-Extras.js 放在网页同目录后重新打开。',
 
 'y requires a sticker. Use yes or y(no).':'y 需要一个表情。默认表情请写 yes，嵌套请写 y(no)。',
 'n requires a sticker. Use no or n(yes).':'n 需要一个表情。默认表情请写 no，嵌套请写 n(yes)。',
@@ -680,22 +690,6 @@ function api(){
    const count=k==='clamp'?3:['atan2','min','max'].includes(k)?2:1
    e[k]=curry(count,(...args)=>num(op(...args.map(num))))
  }
- const assets=new Map()
- e.qq=curry(1,i=>{
-   if(i===478)return e.yes
-   if(i===479)return e.no
-   fail('Unknown QQ sticker. Available IDs: 478, 479.')
- })
- e.extra=curry(1,i=>{
-   if(!extras.length)fail('Place YES-NO-Extras.js beside the HTML file and reload.')
-   const asset=extras.find(a=>a.id===i)
-   if(!asset)fail('Unknown extra sticker.')
-   if(!assets.has(i))assets.set(i,obj(t=>{
-     const phase=(((t%asset.period)/asset.period)+1)%1
-     shape(()=>{c.save();try{asset.paint(c,phase)}finally{c.restore()}},0,0,asset.radius)
-   }))
-   return assets.get(i)
- })
  return e
 }
 function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x))}
@@ -712,7 +706,37 @@ function at(token,fn){
  }
 }
 // Tokens retain physical coordinates, even across continuation lines.
-const tokens=/#.*|=>|\|>|==|!=|<=|>=|&&|\|\||[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[^\w\s]/g
+// UTF-16 offsets index the textarea. Columns count visible characters.
+const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'})
+function columns(s){
+ if(!/[^\x00-\x7f]/.test(s))return s.length
+ let n=0
+ for(const _ of graphemes.segment(s))n++
+ return n
+}
+// Recognize keycaps before # comments, * multiplication and ordinary digits.
+const emojiUnit=/\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?/u
+const emojiSequence=/[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}/u
+const emoji=emojiSequence.source+'|'+emojiUnit.source+'(?:\\u200D'+emojiUnit.source+')*'
+const ordinary=/#.*|=>|\|>|==|!=|<=|>=|&&|\|\||[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[^\w\s]/
+const tokens=new RegExp('('+emoji+')|'+ordinary.source,'gu')
+
+// Use the same system glyph in the preview and in exported frames. Normalize
+// the ink bounds, since native emoji fonts have different baseline metrics.
+const emojiFont='128px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif'
+function emojiNode(value){
+ const ctx=context(measurement)
+ ctx.font=emojiFont
+ const m=ctx.measureText(value)
+ const w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent
+ const k=2/Math.max(1,w,h)
+ const x=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2
+ const y=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
+ return obj(()=>shape(()=>{
+   c.scale(k,k);c.font=emojiFont;c.fillStyle='#111'
+   c.fillText(value,x,y)
+ },0,0,Math.hypot(w,h)*k/2))
+}
 const prec=new Map([['|>',1],['||',2],['&&',3],['==',4],['!=',4],
  ['<',5],['>',5],['<=',5],['>=',5],['+',6],['-',6],['*',7],['/',7],['%',7],['^',9],['.',10]])
 function statements(source){
@@ -720,9 +744,10 @@ function statements(source){
  let a=[],depth=0,pos=0
  function flush(){if(a.length)all.push(a);a=[]}
  for(const [row,line] of lines.entries()){
+   let shift=0
    for(const m of line.matchAll(tokens)){
      const v=m[0]
-     if(v[0]==='#')break
+     if(!m[1]&&v[0]==='#')break
      if(v===';'&&!depth){flush();continue}
      if(a.length&&a.at(-1).line!==row+1&&!depth){
        const prev=a.at(-1).v
@@ -730,7 +755,8 @@ function statements(source){
      }
      if(v==='(')depth++
      if(v===')')depth=Math.max(0,depth-1)
-     a.push({v,line:row+1,col:m.index+1,at:pos+m.index})
+     a.push({v,emoji:!!m[1],line:row+1,col:m.index+1-shift,at:pos+m.index})
+     if(m[1])shift+=v.length-1
    }
    pos+=line.length+1
  }
@@ -762,11 +788,11 @@ function compile(source){
  if(source.length>8000)fail('Script exceeds 8000 characters.')
  // Construction includes higher-order generators. Frame evaluation has its own 50k budget.
  fuel=250000
- const builtins=api()
+ const builtins=api(),glyphs=new Map()
  let env=builtins,out,lastToken
  for(const a of statements(source)){
    let i=0,scope=env,def,params
-   const end=a.at(-1),eof={...end,v:'',col:end.col+end.v.length,at:end.at+end.v.length}
+   const end=a.at(-1),eof={...end,v:'',col:end.col+(end.emoji?1:end.v.length),at:end.at+end.v.length}
    const peek=()=>a[i]||eof, eat=v=>peek().v===v&&++i
    const error=(msg,t=peek())=>at(t,()=>fail(msg))
    const need=v=>eat(v)||error('Expected "'+v+'". Check parentheses and commas.')
@@ -790,7 +816,11 @@ function compile(source){
      if(!v)error('Missing expression. Check for a trailing operator or an unclosed call.')
      i++
      let f
-     if(v==='('){f=expr();need(')')}
+     if(token.emoji){
+       if(!glyphs.has(v))glyphs.set(v,emojiNode(v))
+       const glyph=glyphs.get(v)
+       f=()=>glyph
+     }else if(v==='('){f=expr();need(')')}
      else if(['-','+','!'].includes(v)){
        const u=expr(8)
        f=g=>at(token,()=>v==='!'?!bool(u(g)):num(u(g))*(v==='-'?-1:1))
@@ -867,7 +897,8 @@ function highlight(target,source){
     const value=token[0],at=token.index
     if(at>end)fragment.append(source.slice(end,at))
     let type=''
-    if(value[0]==='#')type='comment'
+    if(token[1])type='emoji'
+    else if(value[0]==='#')type='comment'
     else if(/^(if|true|false)$/.test(value))type='keyword'
     else if(/^(yes|ysign|y)$/.test(value))type='good'
     else if(/^(no|nsign|n)$/.test(value))type='bad'
@@ -903,12 +934,12 @@ function syncScroll(){
 }
 function caret(){
   const end=src.selectionDirection==='backward'?src.selectionStart:src.selectionEnd
-  const left=src.value.slice(0,end),line=left.split('\n').length,column=end-left.lastIndexOf('\n')
+  const left=src.value.slice(0,end),line=left.split('\n').length,column=1+columns(left.slice(left.lastIndexOf('\n')+1))
   if(here!==line){
     $('lines').children[here-1]?.classList.remove('here');here=line
     $('lines').children[line-1]?.classList.add('here')
   }
-  const pos=tr('第 '+line+' 行，第 '+column+' 列','Ln '+line+', Col '+column)
+  const pos=tr('行 '+line+' 列 '+column,'Ln '+line+', Col '+column)
   if($('pos').textContent!==pos)$('pos').textContent=pos
   pair.forEach(el=>el.classList.remove('match'))
   pair=document.activeElement===src&&src.selectionStart===src.selectionEnd?(brackets.get(end-1)||brackets.get(end)||[]):[]
@@ -944,7 +975,8 @@ new ResizeObserver(syncScroll).observe(src)
 document.addEventListener('selectionchange',()=>{if(document.activeElement===src)caret()})
 $('goto').onclick=()=>{
  const i=lastError.offset||0
- src.focus();src.setSelectionRange(i,i+1)
+ const next=graphemes.segment(src.value).containing(i)
+ src.focus();src.setSelectionRange(i,i+(next?.segment.length||0))
  src.scrollTop=(errorLine-1)*25-src.clientHeight/3
  src.scrollLeft=Math.max(0,(lastError.column-1)*9.6-src.clientWidth/2)
 }
@@ -994,7 +1026,7 @@ function commentSelection(){
   let last=src.value.indexOf('\n',Math.max(src.selectionStart,src.selectionEnd-1))
   if(last<0)last=src.value.length
   const lines=src.value.slice(first,last).split('\n')
-  const remove=lines.every(s=>/^\s*#/.test(s))
+  const remove=lines.every(s=>/^\s*#(?!\uFE0F?\u20E3)/.test(s))
   remember()
   src.setRangeText(lines.map(s=>remove?s.replace(/^(\s*)# ?/,'$1'):'# '+s).join('\n'),first,last,'select')
   scheduleUpdate(true)
@@ -1015,8 +1047,7 @@ const examples={
   sum:'sum(0, 5, i => rotate(yes, i*pi/3))',warp:'warp(yes, t => 1-cos(pi*t))',
   if:'if(true, yes, no)',true:'true',false:'false',id:'id(yes)',const:'const(yes, no)',
   floor:'floor(t)',ceil:'ceil(t)',round:'round(t)',min:'min(t, 1)',max:'max(t, 0)',
-  clamp:'clamp(t, 0, 1)',sqrt:'sqrt(2)',exp:'exp(t)',ln:'ln(2)',atan2:'atan2(1, 1)',
-  qq:'qq(478)',extra:'extra(1)'
+  clamp:'clamp(t, 0, 1)',sqrt:'sqrt(2)',exp:'exp(t)',ln:'ln(2)',atan2:'atan2(1, 1)'
 }
 let completion
 function hideSuggestions(){
@@ -1045,10 +1076,11 @@ function completeAt(index){
  const {names,from,to,items}=completion
  insert(items.get(names[index]),from,to,true)
 }
+const commentStart=/#(?!\uFE0F?\u20E3)/
 function suggestAtCaret(){
  if(composing||src.selectionStart!==src.selectionEnd)return
  const prefix=src.value.slice(0,src.selectionStart)
- if(!/[a-z_]\w+$/i.test(prefix)||prefix.split('\n').at(-1).includes('#'))return
+ if(!/[a-z_]\w+$/i.test(prefix)||prefix.split('\n').at(-1).match(commentStart))return
   const target=$('syntax'),walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT)
   let remaining=src.selectionStart,node
   while(node=walker.nextNode()){
@@ -1068,7 +1100,7 @@ function suggestions(rect){
   if(src.selectionEnd!==pos||/[\w(]/.test(src.value.charAt(pos)))return
   const line=src.value.slice(0,pos).split(/[;\n]/).at(-1)
   const prefix=line.match(/\b[a-zA-Z_]\w+$/)?.[0]
-  if(!prefix||line.includes('#'))return
+  if(!prefix||line.match(commentStart))return
 
  const items=new Map(Object.entries(examples))
  // A pipe supplies exactly one argument, so don't complete to an applied sticker.
@@ -1140,7 +1172,7 @@ src.addEventListener('keydown',e=>{
    const pad=base+(/(?:\(|=>|=|,|\|>)\s*$/.test(head)?'  ':'')
    const value='\n'+pad+(inner&&tail.startsWith(')')?'\n'+base:'')
    editRange(a,b,value,a+1+pad.length)
- }else if(e.key==='('&&!head.includes('#')&&(a!==b||/^(?:$|[\s,)])/.test(tail))){
+ }else if(e.key==='('&&!head.match(commentStart)&&(a!==b||/^(?:$|[\s,)])/.test(tail))){
    e.preventDefault();editRange(a,b,'('+s.slice(a,b)+')',a+1,b+1)
  }else if(e.key===')'&&a===b&&tail.startsWith(')')){
    e.preventDefault();src.setSelectionRange(a+1,a+1)
@@ -1182,7 +1214,7 @@ const exportIds=['png','copyFrame','apng','gif']
 function describe(){
  statusBar.classList.toggle('error',!!lastError)
  const msg=lastError?.message||''
- const location=lastError?.sourceLine?tr('第 '+lastError.sourceLine+' 行，第 '+lastError.column+' 列 · ','Line '+lastError.sourceLine+', Col '+lastError.column+' · '):''
+ const location=lastError?.sourceLine?tr('行 '+lastError.sourceLine+' 列 '+lastError.column+' · ','Line '+lastError.sourceLine+', Col '+lastError.column+' · '):''
  $('msg').textContent=lastError?location+translateError(msg):ok?tr('就绪','Ready'):tr('计算中…','Measuring…')
  $('loop').textContent=lastError?tr('已暂停','Paused'):period()+tr(' 秒',' s')
  for(const k of exportIds)$(k).disabled=!ok||!!job
@@ -1427,13 +1459,14 @@ function snippet(pattern){
  insert(value,src.selectionStart,src.selectionEnd,!selection)
  src.scrollIntoView({block:'nearest'})
 }
+const commonEmoji='㊗️ ㊙️ 🈚 🈶 🉑 🈲 ✅ ❌ ⭕ ❓ ❗ 💯 😂 🤣 😭 🥺 😎 🤔 🙃 😅 🥳 🤡 💀 👻 👍 👎 👌 🙏 👏 💪 🤝 🫵 ❤️ 💔 🔥 ✨ 🎉 💥 💢 💡 🌹 🍉 🐶 🐱 🐧 🐟 🌚 ⭐'.split(' ')
 function buildManual(){
  const host=$('manual'),opened=[...host.children].map(c=>c.open)
  host.replaceChildren()
  manual=tr('YES/NO 表情脚本使用手册\n','YES/NO sticker scripting language\n')
  Object.entries(zh?cnReference:reference).forEach(([name,entries],i)=>{
    const chapter=make(host,'details','')
-   chapter.open=opened[i]??(i===1)
+   chapter.open=opened[i]??false
    make(chapter,'summary',name)
    manual+='\n## '+name+'\n'
    function entry(key,value,legacy=false){
@@ -1443,8 +1476,18 @@ function buildManual(){
        const b=make(row,'button',key)
        b.onclick=()=>snippet(example);b.title=tr('插入示例','Insert example')
      }else make(row,'code',key)
-     make(row,'div',value)
+     const body=make(row,'div',value)
      manual+=key+' — '+value+'\n'
+     if(key==='Unicode Emoji'){
+       const list=make(body,'div','')
+       list.className='emoji-list'
+       for(const glyph of commonEmoji){
+         const b=make(list,'button',glyph)
+         b.title=tr('插入 ','Insert ')+glyph
+         b.onclick=()=>snippet(glyph)
+       }
+       manual+=commonEmoji.join(' ')+'\n'
+     }
    }
    for(const [key,value] of Object.entries(entries))entry(key,value)
    // Compatibility notes stay with their canonical function group.
@@ -1477,8 +1520,8 @@ function filterManual(){
 }
 $('find').oninput=filterManual
 $('copyAI').onclick=()=>copyText($('copyAI'),tr(
- '根据我的创意生成一段可直接运行的 YES/NO 脚本。先问我想做什么，再只输出脚本。忽略旧别名，只使用内置素材。循环秒数为 ',
- 'Ask about my idea first, then return only a runnable YES/NO script. Avoid legacy aliases and optional assets. Loop length in seconds is ')+period()+'\n\n'+manual)
+ '根据我的创意生成一段可直接运行的 YES/NO 脚本。先问我想做什么，再只输出脚本。使用新名称，可直接写 Unicode 表情。循环秒数为 ',
+ 'Ask about my idea first, then return only a runnable YES/NO script. Use current names. Unicode emoji literals are allowed. Loop length in seconds is ')+period()+'\n\n'+manual)
 $('copyManual').onclick=()=>copyText($('copyManual'),manual)
 $('copyCode').onclick=()=>copyText($('copyCode'),src.value)
 // Bilibili submission by @盆B新的病毒. Preserve the legacy syntax exactly.
@@ -1496,7 +1539,15 @@ const components=[
 const originals=Object.values(samples)
 const gallery=[
  ['七手旋转','Seven hands',flower],
- ...[0,1,2,3,4,5,6,9,10,11,12,13,14,15].map(i=>[cnTitles[i],titles[i],originals[i]]),
+ ['褒贬不一','Mixed reviews',`vote(i) = if(i % 2 == 0, y(👍), n(👎))
+angle(i, t) = i*pi/4 + pi*t
+ring(i) = move(vote(i),
+  t => 4.5*cos(angle(i,t)),
+  t => 4.5*sin(angle(i,t))
+)
+
+scale(🤔, 2) + sum(0, 7, ring)`],
+ ...[0,1,2,3,4,5].map(i=>[cnTitles[i],titles[i],originals[i]]),
  ['社区投稿 · 31×31','Community · 31×31',community,'B 站 @盆B新的病毒']
 ]
 let cards=[],hovered,hoverFrame,building=false
@@ -1555,13 +1606,13 @@ function buildGallery(){
  for(const host of [$('basics'),$('templates')]){
    host.replaceChildren()
    const basic=host.id==='basics'
-   const rows=basic?[...components,...extras.map(e=>[e.cn,e.en,'extra('+e.id+')'])]:gallery
+   const rows=basic?components:gallery
    for(const [cn,en,pattern,author] of rows){
      const script=pattern.replace('$','yes')
      const a=make(host,'article',''),row=make(a,'div','');row.className='row'
      make(row,'h3',tr(cn,en))
      const action=make(row,'button',basic?tr('插入','Insert'):tr('载入','Load'));action.className='push'
-     if(author)make(a,'small',author)
+     if(author){a.dataset.community='true';make(a,'small',author)}
      const b=make(a,'button','');b.className='thumb';b.dataset.index=cards.length
      b.setAttribute('aria-label',action.textContent+' '+tr(cn,en))
      const canvas=make(b,'canvas','');canvas.width=canvas.height=240
@@ -1581,7 +1632,28 @@ function buildGallery(){
      thumbWatcher.observe(b)
    }
  }
+ refreshShelves()
 }
+
+function refreshShelves(){
+ for(const host of [$('basics'),$('templates')]){
+   const heading=host.previousElementSibling
+   const expanded=heading.getAttribute('aria-expanded')==='true'
+   const columns=getComputedStyle(host).gridTemplateColumns.trim().split(/\s+/).length
+   const submission=host.querySelector('[data-community]')
+   if(submission){
+     const anchor=[...host.children].filter(x=>x!==submission)[columns-1]||null
+     if(submission.nextElementSibling!==anchor)host.insertBefore(submission,anchor)
+   }
+   for(const [i,card] of [...host.children].entries())card.hidden=!expanded&&i>=columns
+   heading.querySelector('small').textContent=expanded?tr('收起','Show less'):tr('全部 ','All ')+host.children.length
+ }
+}
+for(const h of document.querySelectorAll('.heading'))h.onclick=()=>{
+ h.setAttribute('aria-expanded',h.getAttribute('aria-expanded')==='false')
+ refreshShelves()
+}
+new ResizeObserver(refreshShelves).observe(document.querySelector('main'))
 function hint(id,v){$(id).title=v;$(id).setAttribute('aria-label',v)}
 function language(){
  document.documentElement.lang=zh?'zh-CN':'en'
@@ -1591,7 +1663,7 @@ function language(){
  ['#scriptLabel','脚本','Script'],['#previewLabel','预览','Preview'],['#goto','定位','Jump'],
  ['#undo','撤销','Undo'],['#redo','重做','Redo'],['#cancel','取消','Cancel'],
  ['#exportLabel','导出设置','Export settings'],['#docs>summary','使用手册','Manual'],
- ['#basicList>summary','组件与基础语法','Components & Basics'],['#examplesList>summary','示例','Examples'],
+ ['#basicList .heading span','组件与基础语法','Components & Basics'],['#examplesList .heading span','示例','Examples'],
  ['#copyManual','复制手册','Copy manual'],['#copyAI','复制 AI 提示词','Copy AI prompt'],
  ['#copyFrame','复制 PNG','Copy PNG'],['#png','当前帧 PNG','PNG snapshot'],
  ['#gif','导出 GIF','Export GIF'],['#apng','导出 APNG','Export APNG'],
@@ -1619,21 +1691,10 @@ $('theme').onclick=()=>{
 }
 document.documentElement.dataset.theme=readSetting('theme')==='dark'?'dark':'light'
 zh=readSetting('lang')!=='en'
-$('docs').open=!matchMedia('(max-width:1070px)').matches
+$('docs').open=true
 if(readSetting('loop')==='0')$('repeat').click()
 const draft=readSetting('draft')
 if(draft?.trim()&&draft.length<=8000)src.value=draft
 src.setSelectionRange(0,0)
 moveGif();language();scheduleUpdate(true)
-// Optional companion pack. The base editor also works without this file.
-const pack=document.createElement('script')
-pack.src='YES-NO-Extras.js'
-pack.onload=()=>{
- if(!Array.isArray(window.YESNO_EXTRAS))return
- extras.push(...window.YESNO_EXTRAS)
- buildGallery()
- if(src.value.includes('extra'))scheduleUpdate(true)
-}
-pack.onerror=()=>pack.remove()
-document.head.append(pack)
 </script></html>
