@@ -1,0 +1,133 @@
+// Run from the repository root with Node, Playwright and Chrome installed.
+// node tests/browser.cjs   (or set BROWSER_CHANNEL=msedge)
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
+ try{
+   const page=await browser.newPage({viewport:{width:1350,height:850}})
+   page.setDefaultTimeout(10000)
+   const errors=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   const file=pathToFileURL(path.resolve(__dirname,'..','YES-NO.html')).href
+   await page.goto(file)
+   await page.waitForFunction(()=>ok&&extras.length===4&&cards[0].scene)
+   const results=await page.evaluate(()=>{
+     const check=(v,m)=>{if(!v)throw Error(m)}
+     const node=s=>graph(compile(s))
+     const conditions=[
+       '-2^2 == -4','2^3^2 == 512','-1 % 5 == 4','1 + 2*3 == 7',
+       'sum(1, 10, i => i^2) == 385','sum(-2, 2)(i => i) == 0',
+       'iterate(x => x*2, 10, 1) == 1024','repeat(id,0,7) == 7',
+       'true || 1/0 > 0','!(false && missing)','if(true, 1, 1/0)==1',
+       'const(4)(0)==4','sqrt(9)+floor(.4)+ceil(.5)==4','round(.6)==1',
+       'clamp(5,0,1)==1','atan2(0,1)==0','ln(exp(1))==1',
+       'min(2,3)==2 && max(2,3)==3','(3 |> abs) == 3'
+     ]
+     for(const x of conditions)node('if('+x+', yes, 1/0)')
+     for(const script of ['sum(1,0,id)','sum(0,256,id)','sum(0,1,i=>if(i==0,1,no))',
+       'if(0, yes, no)','yes + 1','yes | y','qq(123)','extra(42)','warp(yes, 2)',
+       'if(yes==no, no, yes)','iterate(y, 257, no)','1/0','yes; no)']){
+       let failed=false
+       try{node(script)}catch{failed=true}
+       check(failed,'accepted '+script)
+     }
+     let located=false
+     try{node('a = overlay(\n  yes, # ;\n  missing\n)')}catch(e){located=e.sourceLine===3&&e.column===3}
+     check(located,'error location')
+     const shared=node('f(x)=x + mirror(x)\na = f(no)\na + a + yes')
+     check(shared.children.length===3&&shared.children[0]===shared.children[1],'DAG sharing')
+     check(node('sum(0,63,i => rotate(yes,i))').children.length===64,'flat sum')
+     const paintTest=document.createElement('canvas');paintTest.width=paintTest.height=120
+     function pixels(s,t=.35){
+       const scene=node(s)
+       render(paintTest,scene,[-3,-3,3,3],t,'',0)
+       return paintTest.toDataURL()
+     }
+     for(const [a,b] of [
+       ['qq(478)','yes'],['qq(479)','no'],['invert(yes)','halfturn(yes)'],
+       ['orbit(yes, pi)','rotate(yes, pi)'],['repeat(y, 2, no)','iterate(y, 2, no)'],
+       ['yes + no |> mirror','mirror(overlay(yes,no))'],
+       ['warp(yes, t => 2*t)','speed(yes, 2)'],
+       ['sum(1,3,i=>move(yes,i,0))','overlay(move(yes,1,0),move(yes,2,0),move(yes,3,0))'],
+       ['f(x) =\n  x\n  |> mirror\n  |> y\nf(yes)','y(mirror(yes))'],
+       ['a = yes; f(x) = a; a = no; f(1)','yes']
+     ])check(pixels(a)===pixels(b),a)
+     for(const s of Object.values(samples))node(s.replaceAll('iterate(','repeat('))
+     for(const card of cards){
+       buildThumb(card)
+       check(card.canvas.getContext('2d').getImageData(0,0,240,240).data.some(x=>x>0),card.script)
+     }
+     return {conditions:conditions.length,cards:cards.length}
+   })
+   console.log('DSL, aliases, pixels and gallery',results)
+   const edit=page.locator('#src')
+   await page.locator('#templates article:last-child .thumb').click()
+   await page.waitForFunction(()=>ok&&src.value===community)
+   await page.evaluate(()=>{src.scrollTop=src.scrollHeight;src.scrollLeft=src.scrollWidth})
+   await page.waitForTimeout(160)
+   const delta=await page.evaluate(()=>{
+     const top=el=>el.getBoundingClientRect().top
+     return top($('lines').lastChild)-(top(src)+14+25*(lineCount-1)-src.scrollTop)
+   })
+   assert(Math.abs(delta)<1,'bottom line offset '+delta)
+   await page.locator('#undo').click()
+   await page.locator('#redo').click()
+   assert(await page.evaluate(()=>src.value===community))
+   await edit.fill('')
+   await edit.pressSequentially('rota')
+   await page.locator('#suggest').waitFor()
+   await edit.press('Tab')
+   assert.equal(await edit.inputValue(),'rotate(yes, pi/4)')
+   await edit.fill('yes\nno');await edit.press('Control+a')
+   await edit.press('Tab');assert.equal(await edit.inputValue(),'  yes\n  no')
+   await edit.press('Shift+Tab');assert.equal(await edit.inputValue(),'yes\nno')
+   await edit.fill('');await edit.pressSequentially('(');await edit.press('Enter')
+   assert.equal(await edit.inputValue(),'(\n  \n)')
+   await edit.fill('yes |> r');await edit.press('o');await edit.press('Tab')
+   assert.equal(await edit.inputValue(),'yes |> rotate(_, pi/4)')
+   await edit.fill('foo = mirror\nf');await edit.press('o');await edit.press('Tab')
+   assert.equal(await edit.inputValue(),'foo = mirror\nfoo')
+   await edit.fill('yes')
+   await page.waitForFunction(()=>ok)
+   await page.locator('#lang').click()
+   assert.equal(await page.locator('#manual .legacy').count(),3)
+   await page.locator('#find').fill('orbit')
+   assert.equal(await page.locator('#manual .entry:visible').count(),1)
+   await page.locator('#find').fill('')
+   for(const width of [320,390,760,768,1024,1100,1400]){
+     await page.setViewportSize({width,height:820})
+     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width)
+   }
+   console.log('Editor, scroll, undo, manual, mobile OK')
+   await page.locator('#find').fill('repeat')
+   assert.equal(await page.locator('#manual .legacy:visible').count(),1)
+   await page.locator('#find').fill('')
+   await page.locator('#exports summary').click()
+   await page.locator('#period').selectOption('1')
+   await page.locator('#size').selectOption('256')
+   await page.waitForFunction(()=>ok)
+   await page.locator('#later').click()
+   assert(await page.evaluate(()=>!playing))
+   for(const id of ['png','gif','apng']){
+     const download=page.waitForEvent('download')
+     await page.locator('#'+id).click()
+     const d=await download, bytes=require('node:fs').readFileSync(await d.path())
+     assert(bytes.length>500&&bytes.includes(Buffer.from(id==='apng'?'acTL':id==='gif'?'GIF89a':'IHDR')),id)
+     console.log(d.suggestedFilename(),bytes.length)
+   }
+   await page.locator('#apng').click();await page.locator('#cancel').click()
+   await page.waitForFunction(()=>!job&&$('notice').textContent.includes('cancelled'))
+   await edit.fill('mirror(no)');await page.waitForTimeout(720)
+   await page.reload();assert.equal(await edit.inputValue(),'mirror(no)')
+   await page.route('**/YES-NO-Extras.js',r=>r.abort())
+   await page.reload()
+   await page.waitForFunction(()=>ok&&!extras.length)
+   await edit.fill('extra(1)')
+   await page.waitForFunction(()=>$('msg').textContent.includes('YES-NO-Extras.js'))
+   assert.deepEqual(errors,[])
+   console.log('Cancel, draft and standalone OK')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
