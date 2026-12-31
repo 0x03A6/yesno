@@ -205,11 +205,7 @@ footer b{font:900 16px var(--sans)}
 
 <section class=editor><div class=bar><span id=scriptLabel>Script</span><span id=pos></span><button id=pickEmoji class=push aria-controls=emojiGrid aria-haspopup=listbox aria-expanded=false>Emoji</button><button id=undo>Undo</button><button id=redo>Redo</button><button id=copyCode>Copy</button></div>
 <div class=code><div id=activeLine></div><pre id=lines aria-hidden=true></pre><div class=clip><pre id=syntax aria-hidden=true></pre></div>
-<textarea id=src spellcheck=false wrap=off aria-label="Script" autocomplete=off autocapitalize=off autocorrect=off translate=no>pair = y . n
-
-no
-  |> y
-  |> iterate(pair, 2)</textarea>
+<textarea id=src spellcheck=false wrap=off aria-label="Script" autocomplete=off autocapitalize=off autocorrect=off translate=no>(y . n . y)(no)</textarea>
 <div id=emojiPicker hidden>
 <div class=row><input id=emojiSearch type=text spellcheck=false autocomplete=off autocapitalize=off aria-controls=emojiGrid aria-autocomplete=list><span id=emojiName></span><span id=emojiCount></span><button id=closeEmoji tabindex=-1>×</button></div>
 <div id=emojiGrid role=listbox aria-label=Emoji></div>
