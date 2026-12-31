@@ -105,12 +105,13 @@ header h1{font-size:34px}
 #emojiPicker #closeEmoji{width:32px;height:32px;font:20px var(--sans)}
 #emojiPicker #closeEmoji:hover{background:#393939}
 #emojiSearch{color:white;font:16px var(--sans);background:none;min-width:0;flex:1;border:none;outline:none}
+#emojiPicker:focus-within{border-color:#b4c2ff}
 #emojiSearch::placeholder{color:#bbb;font-size:13px}
 #emojiName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #emojiCount{margin-left:auto;font:12px var(--mono);color:#bbb}
 #emojiGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));grid-auto-rows:38px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#777 #222;scrollbar-gutter:stable;padding:4px}
 #emojiGrid button{font:23px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif}
-#emojiGrid button:hover{background:#343434}
+#emojiGrid button:hover{background:#343434;outline:1px solid #9cb6ff;outline-offset:-1px}
 #emojiGrid button[aria-selected=true]{background:#193bea}
 #emojiEmpty{padding:12px;color:#ddd}
 @media(max-width:400px){.editor .bar{gap:6px;padding-inline:7px;letter-spacing:0}.editor .bar button{font-size:12px}}
@@ -171,6 +172,7 @@ footer b{font:900 16px var(--sans)}
  #pos{font-size:11px;letter-spacing:0}#clock{font-size:11px}
 }
 @media(max-width:450px){
+ #openBtn span,#save span{display:none}
  header h1{font-size:20px}header button{padding:7px 4px}header svg{display:none}
  #templates .row{align-content:flex-start;min-height:62px}
  #templates canvas{width:100px}
@@ -195,7 +197,7 @@ footer b{font:900 16px var(--sans)}
 @media(max-width:760px){.shelf .heading{font-size:18px;padding:12px}.heading small{font-size:12px}.shelf .heading{gap:6px}}
 [hidden]{display:none!important}
 </style>
-<main><header><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 16l7 7L25 9M36 9l15 15M51 9L36 24" stroke="white" stroke-width="4" fill="none"/></svg><h1>YES/NO</h1><button id=lang class=push>English</button><button id=theme>◐</button><button id=openBtn>Open script</button><input type=file id=file accept=".txt,.yesno" hidden><button id=save class=dark>Save script</button></header>
+<main><header><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 16l7 7L25 9M36 9l15 15M51 9L36 24" stroke="white" stroke-width="4" fill="none"/></svg><h1>YES/NO</h1><button id=lang class=push>English</button><button id=theme>◐</button><button id=openBtn>Open<span> script</span></button><input type=file id=file accept=".txt,.yesno" hidden><button id=save class=dark>Save<span> script</span></button></header>
 
 <div class=stage>
 
@@ -1504,7 +1506,7 @@ function pickerKey(e){
  if(e.key==='Escape'){e.preventDefault();dismissPicker();return}
  if(e.shiftKey){if(e.key!=='Shift')hidePicker(true);return}
  if(e.key==='Enter'||e.key==='Tab'){
-   if(!picking.items.length){hidePicker(true);return}
+   if(!picking.items.length){e.preventDefault();return}
    e.preventDefault();chooseEmoji(picking.index);return
  }
  if(!e.key.startsWith('Arrow'))return
@@ -2048,7 +2050,7 @@ function language(){
  document.documentElement.lang=zh?'zh-CN':'en'
  $('lang').textContent=tr('English','中文')
  for(const [q,cn,en] of [
- ['#save','保存脚本','Save script'],['#openBtn','打开脚本','Open script'],['#copyCode','复制','Copy'],
+ ['#save','保存脚本','Save'],['#openBtn','打开脚本','Open'],['#copyCode','复制','Copy'],
  ['#scriptLabel','脚本','Script'],['#previewLabel','预览','Preview'],['#goto','定位','Jump'],
  ['#pickEmoji','表情','Emoji'],['#undo','撤销','Undo'],['#redo','重做','Redo'],['#cancel','取消','Cancel'],
  ['#exportLabel','导出设置','Export settings'],['#docs>summary','使用手册','Manual'],
@@ -2065,6 +2067,10 @@ function language(){
  for(const [k,cn,en] of [['earlier','上一帧','Previous frame'],['later','下一帧','Next frame'],
  ['repeat','循环播放','Loop'],['seek','播放进度','Seek'],['back','切换预览背景','Preview background'],
  ['theme','切换明暗主题','Toggle theme'],['find','搜索手册','Search manual']])hint(k,tr(cn,en))
+ for(const id of ['save','openBtn']){
+   $(id).querySelector('span').hidden=zh
+   hint(id,id==='save'?tr('保存脚本','Save script'):tr('打开脚本','Open script'))
+ }
  hint('pickEmoji',tr('插入表情（输入 : 搜索）','Insert emoji (type : to search)'))
  hint('closeEmoji',tr('关闭','Close'))
  $('emojiSearch').placeholder=tr('搜索表情，例如 笑、fire','Search emoji, e.g. laugh')
