@@ -13,7 +13,6 @@ button,select{font:600 14px Arial;appearance:none;background:white;color:var(--i
 button:hover,button.dark{background:var(--ink);color:white}button.dark:hover,.primary,button:hover.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 button:hover.primary{background:#001da9}button:disabled{opacity:.42;cursor:default}
 button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #638bff;outline-offset:2px}
-.stage{display:grid;grid-template-columns:1fr 1fr;border:2px solid}
 .stage>section{min-width:0;display:flex;flex-direction:column}
 .editor{background:#101010;color:#fff}
 .bar,.status{padding:12px 18px;font:700 12px/1.5 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
@@ -23,10 +22,6 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .bar button:hover{color:#b4c2ff}
 .editor .status{color:#c1ccff;border-top:1px solid #444;letter-spacing:0;text-transform:none;overflow-wrap:anywhere;font:14px/1.5 var(--mono)}
 .status.error{background:#ffdbd8;color:#8e1107}
-.code{display:flex;flex:1;position:relative;min-height:240px}
-textarea,#lines{font:16px/1.7 var(--mono);padding:20px 0;white-space:pre;margin:0}
-#lines{position:absolute;left:0;top:0;bottom:0;width:44px;text-align:right;padding-right:12px;color:#aaa;overflow:hidden;user-select:none;pointer-events:none;border-right:1px solid #373737}
-textarea{position:absolute;inset:0 0 0 44px;width:calc(100% - 44px);height:100%;border:0;outline:none;resize:none;color:white;background:transparent;caret-color:#88aeff;tab-size:2;padding-inline:14px;scrollbar-color:#777 #151515}
 textarea:focus{box-shadow:inset 3px 0 var(--blue)}
 canvas{display:block;width:min(100%,390px);margin:auto}
 .live{color:var(--blue)}.live:before{content:'■ ';font-size:14px}
@@ -42,29 +37,10 @@ summary:hover{color:var(--blue)}
 label{flex:1;font:bold 12px var(--mono);white-space:nowrap;display:grid;gap:7px}
 select{appearance:auto;width:100%;padding:9px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 18px}
-.intro{display:flex;align-items:center;gap:16px;border-top:var(--rule);padding:16px 20px}
-.intro button{flex-shrink:0}
-#manual{padding:0 20px 24px}
 h3{font-size:16px;letter-spacing:-.2px}
-#manual h3{color:var(--blue);border-bottom:2px solid #101010;padding:18px 0 6px}
-.entry{display:grid;grid-template-columns:30% 1fr;gap:14px;padding:8px 0;border-bottom:1px solid #ddd}
 code,pre{font:14px/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 code{font-weight:bold}
-#templates{display:grid;grid-template-columns:1fr 1fr;border-top:var(--rule)}
-article{padding:18px;min-width:0;border-bottom:1px solid #aaa}
-article:nth-child(odd){border-right:1px solid #aaa}
-article button{padding:6px 10px;font-size:13px}
-article pre{margin-top:12px;padding:13px;background:#f2f3f6}
 #notice{font:13px var(--mono);color:var(--blue)}
-@media(max-width:760px){main{padding:0 12px 32px}header{gap:6px;padding:16px 0}h1{font-size:22px}svg{width:41px;height:24px}button{padding:9px 10px;font-size:13px}.stage,#templates,.entry{grid-template-columns:1fr}.entry{gap:3px}.code{min-height:185px}canvas{width:min(100%,280px)}.bar,.status{padding:9px 12px}.intro{align-items:start;flex-direction:column}.intro button{margin:0}article:nth-child(odd){border-right:none}summary{font-size:20px}.actions button{flex:1}#manual{padding:0 14px 14px}}
-
-#manual{padding:0 20px 12px}
-#manual details{border:none;border-top:1px solid #111;margin:0}
-#manual summary{font-size:16px;letter-spacing:0;padding:12px 0}
-#manual summary:after{font-size:20px}
-#manual details[open] summary{color:var(--blue)}
-#manual details[open]{padding-bottom:10px}
-#manual .entry:last-child{border-bottom:0}
 #dock{position:relative}
 .export summary{min-height:58px}
 #quick{position:absolute;left:12px;top:10px}
@@ -76,11 +52,145 @@ article pre{margin-top:12px;padding:13px;background:#f2f3f6}
 #lang{border:0;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:540px){header{flex-wrap:wrap;gap:5px}header button{font-size:12px;padding:8px 6px}header svg{width:32px}header h1{font-size:19px}#manual{padding:0 12px 10px}.export summary{min-height:58px}}
 @media(max-width:370px){header svg{display:none}}
+
+:root{--paper:#fff;--wash:#f1f3f7;--thin:#ccc}
+:root[data-theme=dark]{--ink:#f1f1ed;--paper:#181818;--wash:#272727;--blue:#90afff;--thin:#555;color-scheme:dark}
+body,select,button,input:not([type=range]){background:var(--paper);color:var(--ink)}
+main{max-width:1510px;padding:0 3vw 40px}
+button.primary,#gif,svg{background:#193bea;color:white;border-color:#193bea}
+button.dark,button:hover{background:var(--ink);color:var(--paper)}
+button.dark:hover,button.primary:hover,#gif:hover{color:#fff;background:#0c259e}
+button:disabled{pointer-events:none}
+header{padding:22px 0 17px}
+header h1{font-size:34px}
+.stage{display:grid;grid-template-columns:minmax(250px,24%) minmax(0,1.3fr) minmax(310px,1fr);border:2px solid;min-height:475px}
+.stage:has(#docs:not([open])){grid-template-columns:48px minmax(0,1.2fr) minmax(310px,1fr)}
+#docs{margin:0;border:0;position:relative;min-width:0}
+#docs>summary{font-size:16px;padding:0 15px;height:47px;border-bottom:var(--rule)}
+#docs:not([open])>summary{writing-mode:vertical-rl;padding:14px 0;width:48px;height:100%;border:0}
+#docs:not([open])>summary:after{margin:auto 0 0}
+.book{position:absolute;inset:47px 0 0;display:flex;flex-direction:column}
+#find{padding:10px 12px;border:0;border-bottom:1px solid var(--thin);font:14px var(--mono);min-width:0}
+#manual{overflow:auto;flex:1;padding:0 13px 10px;overscroll-behavior:contain;scrollbar-width:thin}
+#manual details{border:none;border-bottom:1px solid var(--thin);margin:0}
+#manual summary{font-size:15px;padding:10px 0;letter-spacing:0}
+#manual summary:after{font-size:18px}
+#manual details[open] summary,.entry code{color:var(--blue)}
+.entry{font-size:13px;padding:7px 0 10px;overflow-wrap:anywhere;white-space:pre-line}
+.entry code{display:block;font-size:13px}
+.entry button{font:700 13px/1.6 var(--mono);border:none;padding:0;color:var(--blue);text-align:left}
+.entry button:hover{background:transparent;text-decoration:underline}
+.entry.legacy{opacity:.78;border-top:1px dotted var(--thin)}
+.book .row{gap:0;border-top:var(--rule)}
+.book button:not(.entry button){border:0;flex:1;padding:11px 3px;font-size:12px}
+#copyAI{border-left:var(--rule)}
+.bar{height:47px;padding:0 14px;gap:12px}
+.bar button:disabled{opacity:.45}
+.code{--g:46px;position:relative;overflow:hidden;flex:1;min-height:340px;background:#111}
+#src,#syntax,#lines{margin:0;padding:14px 12px;white-space:pre;tab-size:2;font:16px/25px var(--mono);font-variant-ligatures:none;letter-spacing:0;position:absolute;top:0;left:var(--g);border:0;overflow-wrap:normal;word-break:normal;text-align:left;direction:ltr}
+#src{resize:none;outline:none;width:calc(100% - var(--g));height:100%;overflow:auto;caret-color:white;background:transparent;color:transparent;scrollbar-color:#686868 #191919;z-index:2}
+#src::selection{background:#3e78fb77;color:transparent}
+#lines,#syntax,#activeLine,.clip{pointer-events:none;user-select:none}
+#lines{min-height:100%;color:#979797;left:0;width:var(--g);text-align:right;border-right:1px solid #444;padding-inline:0 10px;font-size:13px}
+#lines span{display:block}
+#lines .here{color:#fff}
+#lines .invalid{color:#ff8679}
+.clip{position:absolute;inset:0;overflow:hidden;left:var(--g)}
+#syntax{left:0;color:#f4f4f4;width:max-content}
+#activeLine{position:absolute;top:14px;width:100%;height:25px;background:#222}
+#activeLine.invalid{background:#541f1a}
+.good{color:#89e589}.bad{color:#ff8f80}.face,.number{color:#ffcf73}.call,.fn{color:#9ebaff}.comment{color:#9c9c9c}.punct{color:#c7c7c7}.keyword{color:#e0a7ff}
+.match{background:#405ab2;color:#fff}
+#suggest{position:absolute;z-index:4;background:#161616;border:1px solid #9cb6ff;max-width:95%;min-width:min(215px,95%)}
+#suggest button{display:flex;justify-content:space-between;width:100%;font:14px var(--mono);padding:6px 8px;background:#161616;color:#fff;border:0;gap:10px}
+#suggest button[aria-selected=true]{background:#193bea}
+#suggest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#suggest kbd{opacity:.7}
+.bar button:hover{background:none}#pos{font-size:12px;color:#bcbcbc;white-space:nowrap}
+.editor .status{padding:9px 14px;min-height:44px}
+.editor .status.error{color:#ffb7ab;background:#391b17}
+#goto{padding:2px 5px;font:12px var(--mono);flex-shrink:0}
+.preview{border-left:var(--rule)}
+#back{font-size:12px}
+#board{position:relative;flex:1;display:grid;place-items:center;background:white}
+#board[data-bg=grid]{background:repeating-conic-gradient(#e4e4e4 0 25%,#fff 0 50%) 50%/22px 22px}
+#board[data-bg=black]{background:#191919}
+#cv{width:min(100%,395px);aspect-ratio:1;max-width:100%}
+.controls{display:flex;align-items:center;gap:6px;padding:9px 10px;border-top:var(--rule);font:12px var(--mono);min-height:44px}
+.controls button,.bar #back{padding:4px 6px;font:600 13px var(--mono);min-width:25px}
+#seek{min-width:24px;flex:1;accent-color:#193bea}
+#repeat[aria-pressed=true]{color:white;background:#193bea;border-color:#193bea}
+#clock{white-space:nowrap}
+.export summary,article pre{background:var(--wash)}
+#quick{display:flex;align-items:center;gap:9px;top:9px}
+#cancel{padding:7px}
+#progress{font:13px var(--mono)}
+#dock:has(#exports[open]) #quick{display:none}
+#dock:has(#exports:not([open])) #quick{max-width:calc(100% - 50px)}
+#basics,#templates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:var(--rule);background:var(--thin);gap:1px}
+article{min-width:0;background:var(--paper);display:flex;flex-direction:column;padding:14px;gap:10px}
+article h3{font-size:15px}
+article button{font-size:12px;padding:5px 9px}
+article .thumb{padding:0;border:0;width:100%;background:transparent}
+article .thumb:hover{background:var(--wash)}
+article canvas{margin:auto;width:126px;max-width:100%}
+article pre{font-size:13px;padding:8px;max-height:128px;overflow:auto;white-space:pre;flex:1}
+article .row{gap:6px;flex-wrap:wrap}
+#basics{grid-template-columns:repeat(5,minmax(0,1fr))}
+#basics canvas{width:80px}
+footer{margin-top:25px;font:13px var(--mono);display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+footer a{color:inherit}
+footer b{font:900 16px Arial}
+@media(max-width:1070px){
+ .stage,.stage:has(#docs:not([open])){grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr)}
+ #docs{grid-column:1/-1;border-bottom:var(--rule)}
+ #docs:has(.book)>summary,#docs:not([open])>summary{writing-mode:horizontal-tb;height:42px;border:0;width:auto;padding:0 14px}
+ #docs:not([open])>summary:after{margin:0 0 0 auto}
+ .book{position:static;max-height:310px;border-top:var(--rule)}
+ #manual{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ #basics,#templates{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ main{padding:0 12px 30px}
+ header{flex-wrap:wrap;gap:6px;padding:15px 0}
+ header h1{font-size:23px}svg{width:39px;height:24px}
+ header button{font-size:12px;padding:7px}
+ .stage,.stage:has(#docs:not([open])){grid-template-columns:minmax(0,1fr)}
+ .preview{border:0}.code{min-height:235px}#cv{width:min(80%,265px)}
+ #basics,#templates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #manual{display:block}
+ .bar{height:40px;gap:8px;padding:0 10px}
+ #src,#syntax{padding-inline:8px}
+ article{padding:9px}.actions button{flex:auto}
+ summary{font-size:18px;padding:12px}
+ #pos{display:none}#clock{font-size:11px}
+}
+@media(max-width:450px){
+ header h1{font-size:20px}header button{padding:7px 4px}header svg{display:none}
+ #templates{grid-template-columns:1fr}
+ .controls{padding:8px 5px;gap:4px}
+}
+@media(forced-colors:active){#syntax{visibility:hidden}#src{color:CanvasText}}
+[hidden]{display:none!important}
 </style>
-<main><header><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 16l7 7L25 9M36 9l15 15M51 9L36 24" stroke="white" stroke-width="4" fill="none"/></svg><h1>YES/NO</h1><button id=lang class=push>English</button><button id=openBtn>Open script</button><input type=file id=file accept=".txt,.yesno" hidden><button id=save class=dark>Save script</button></header>
-<div class=stage><section class=editor><div class=bar>Script<button class=push id=copyCode>Copy</button></div>
-<div class=code><pre id=lines aria-hidden=true>1</pre><textarea id=src spellcheck=false wrap=off aria-label="Script editor" autocomplete=off autocapitalize=off>(y . n . y)(no)</textarea></div><div id=msg class=status role=status></div></section>
-<section><div class=bar>Preview<span class="push live" id=loop>Loop</span></div><canvas id=cv width=800 height=800 aria-label="Animated sticker preview"></canvas></section></div>
+<main><header><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 16l7 7L25 9M36 9l15 15M51 9L36 24" stroke="white" stroke-width="4" fill="none"/></svg><h1>YES/NO</h1><button id=lang class=push>English</button><button id=theme>◐</button><button id=openBtn>Open script</button><input type=file id=file accept=".txt,.yesno" hidden><button id=save class=dark>Save script</button></header>
+
+<div class=stage>
+<details open id=docs><summary>Manual</summary><div class=book>
+<input id=find type=search autocomplete=off><div id=manual></div>
+<div class=row><button id=copyManual>Copy manual</button><button id=copyAI>Copy AI prompt</button></div></div></details>
+<section class=editor><div class=bar><span id=scriptLabel>Script</span><span id=pos></span><button id=undo class=push>Undo</button><button id=redo>Redo</button><button id=copyCode>Copy</button></div>
+<div class=code><div id=activeLine></div><pre id=lines aria-hidden=true></pre><div class=clip><pre id=syntax aria-hidden=true></pre></div>
+<textarea id=src spellcheck=false wrap=off aria-label="Script" autocomplete=off autocapitalize=off autocorrect=off translate=no>pair = y . n
+
+no
+  |> y
+  |> iterate(pair, 2)</textarea></div>
+<div class=status><span role=status id=msg></span><button id=goto class=push hidden>Jump</button></div></section>
+<section class=preview><div class=bar><span id=previewLabel>Preview</span><span class="push live" id=loop>Loop</span><button id=back>White</button></div>
+<div id=board data-bg=white><canvas id=cv width=800 height=800></canvas></div>
+<div class=controls><button id=earlier>‹</button><button id=play>▶</button><button id=later>›</button><input type=range id=seek min=0 max=240 step=1 value=0>
+<span id=clock></span><button id=repeat aria-pressed=true>↻</button></div></section></div>
 <div id=dock><details class=export id=exports><summary><span id=exportLabel>Export settings</span></summary>
 <div class=settings>
 <label>Size<select id=size><option value=256>256 px</option><option value=384 selected>384 px</option><option value=512>512 px</option></select></label>
@@ -88,27 +198,38 @@ article pre{margin-top:12px;padding:13px;background:#f2f3f6}
 <label>Rendering<select id=quality><option value=2>High quality cache</option><option value=0>Vector redraw</option></select></label>
 <label>APNG<select id=rate><option value=60>60 fps</option><option value=120>120 fps</option></select></label>
 <label>GIF<select id=fps><option value=10>10 fps</option><option value=20 selected>20 fps</option><option value=25>25 fps</option><option value=50>50 fps</option></select></label></div>
-<div class=actions><button id=png>PNG snapshot</button><button id=gif>Export GIF</button><span id=notice role=status></span></div></details><div id=quick></div></div>
-<details open id=docs><summary>Language manual</summary><div class=intro><p>Copy the full reference into an LLM to generate a script, or look up a function below.</p><button id=copyManual class="push dark">Copy manual</button></div><div id=manual></div></details>
-<details open id=examplesList><summary>Templates</summary><div id=templates></div></details><footer style="margin-top:22px;text-align:right;font:700 14px var(--mono)">by 0x03A6</footer></main>
-<script>
 
+<div class=actions id=actions><button id=png>PNG</button><button id=copyFrame>Copy PNG</button><button id=apng>APNG</button><span id=notice role=status></span></div></details>
+<div id=quick></div><div id=exportButtons class=row><button id=gif>GIF</button><span id=progress></span><button id=cancel hidden>Cancel</button></div></div>
+<details id=basicList open><summary>Components &amp; Basics</summary><div id=basics></div></details>
+<details id=examplesList open><summary>Examples</summary><div id=templates></div></details>
+<footer><b>by 0x03A6</b><span id=credit></span><a href="https://github.com/0x03A6/yesno/pull/1">zy839971925-zyy</a><a class=push href="https://github.com/0x03A6/yesno">GitHub ↗</a></footer></main>
+<script>
 'use strict'
+// YES/NO © 2026 0x03A6. Editor, gallery, export and pose cache adapted from
+// zy839971925-zyy's PR #1 (MIT). Third-party artwork retains its own rights.
+const extras=[]
 const $=id=>document.getElementById(id),src=$('src'),cv=$('cv'),tau=2*Math.PI
-const samples={...{"unanimous":"arm = move(yhand(ysign), 0.59, -0.32)\npair = overlay(arm, halfturn(arm))\nvote = overlay(pair, rotate(pair, pi/3), rotate(pair, -pi/3))\noverlay(nface, spin(vote, 2))",'sample1':"p(t) = sin(pi*t+pi/2)\npos(x) = (x + abs(x))/2\npop(x) = 1-(1-x)*(1-x)*(1-x)\nshow(x) = scale(x, t => pop(pos(p(t))))\nside(x) = scale(x, t => pop(pos(-p(t))))\noverlay(show(yes), side(mirror(no)))",'sample2':"branch(x) = overlay(yface, move(yhand(yring(x)), 0.35, -0.12), mirror(move(nhand(nring(x)), 0.35, -0.12)))\ngrow(x) = branch(delay(x, 0.23))\nrepeat(grow, 3)(no)","reply":"reply(x) = y(mirror(delay(n(x), 0.22)))\nrepeat(reply, 4)(no)",'sample3':"beat(t) = sin(pi*t)\na = rotate(move(yhand(ysign), 0.18, 0), t => 0.47*beat(t))\nb = mirror(rotate(move(nhand(nsign), 0.18, 0), t => -0.47*beat(t)))\noverlay(rotate(nface, t => 0.35*beat(t)), a, b)",'sample4':"ballot(k) = rotate(move(yhand(ysign), 0.59, -0.32), k*pi/3)\nwheel = overlay(ballot(0), ballot(1), ballot(2), ballot(3), ballot(4), rotate(move(nhand(nsign), 0.59, -0.32), -pi/3))\noverlay(yface, rotate(wheel, t => 2*pi*t - 1.8*sin(pi*t)))"},'sample5':'y(n(y(n(yes))))','sample6':'yes','sample7':'no','sample8':'repeat(y, 9)(yes)','sample9':'combine(ysign, yhand, ysign)','sample10':'overlay(yface, yhand(ysign), mirror(nhand(nsign)))','sample11':'combine(nface, spin(yhand, 2), y(no))','sample12':'f(x) = y(delay(n(x), 0.18))\nrepeat(f, 4)(yes)','sample13':'arm = rotate(yhand, t => sin(2*pi*t)/2)\nf = combine(nface, arm)\nf(yring(no))','sample14':'f = combine(_, nhand, nsign)\nf(ysign)'}
+const samples={...{"unanimous":"arm = move(yhand(ysign), 0.59, -0.32)\npair = overlay(arm, halfturn(arm))\nvote = overlay(pair, rotate(pair, pi/3), rotate(pair, -pi/3))\noverlay(nface, spin(vote, 2))",'sample1':"p(t) = sin(pi*t+pi/2)\npos(x) = (x + abs(x))/2\npop(x) = 1-(1-x)*(1-x)*(1-x)\nshow(x) = scale(x, t => pop(pos(p(t))))\nside(x) = scale(x, t => pop(pos(-p(t))))\noverlay(show(yes), side(mirror(no)))",'sample2':"branch(x) = overlay(yface, move(yhand(yring(x)), 0.35, -0.12), mirror(move(nhand(nring(x)), 0.35, -0.12)))\ngrow(x) = branch(delay(x, 0.23))\niterate(grow, 3)(no)","reply":"reply(x) = y(mirror(delay(n(x), 0.22)))\niterate(reply, 4)(no)",'sample3':"beat(t) = sin(pi*t)\na = rotate(move(yhand(ysign), 0.18, 0), t => 0.47*beat(t))\nb = mirror(rotate(move(nhand(nsign), 0.18, 0), t => -0.47*beat(t)))\noverlay(rotate(nface, t => 0.35*beat(t)), a, b)",'sample4':"ballot(k) = rotate(move(yhand(ysign), 0.59, -0.32), k*pi/3)\nwheel = overlay(ballot(0), ballot(1), ballot(2), ballot(3), ballot(4), rotate(move(nhand(nsign), 0.59, -0.32), -pi/3))\noverlay(yface, rotate(wheel, t => 2*pi*t - 1.8*sin(pi*t)))"},'sample5':'y(n(y(n(yes))))','sample6':'yes','sample7':'no','sample8':'iterate(y, 9)(yes)','sample9':'combine(ysign, yhand, ysign)','sample10':'overlay(yface, yhand(ysign), mirror(nhand(nsign)))','sample11':'combine(nface, spin(yhand, 2), y(no))','sample12':'f(x) = y(delay(n(x), 0.18))\niterate(f, 4)(yes)','sample13':'arm = rotate(yhand, t => sin(2*pi*t)/2)\nf = combine(nface, arm)\nf(yring(no))','sample14':'f = combine(_, nhand, nsign)\nf(ysign)'}
 const titles=['Unanimous except for me','Firm convictions','One-person meeting','Yes, but no','Left brain vs. right brain','The last veto','Alternating stack','Yes','No','All yes','A sign holding a sign','Two minds','Around the face','Delayed relay','Custom arm','Partial application']
+
 const reference={
 'Writing a script':{
-'Comments':'Use # to comment out the rest of a line. Separate statements with a newline or semicolon. Keep each expression on one line.',
+'if(test, a, b)':'Only the chosen branch runs. Use true, false, !, &&, ||, ==, !=, <, <=, >, >=. Logical operators short-circuit. Compare numbers or like booleans for equality.',
+'x |> f':'Apply f to x. Pipes associate left and have lower priority than addition. Example: yes |> mirror |> rotate(_, pi/4).',
+'Comments':'Use # to comment out the rest of a line. Separate statements with a newline or semicolon. Continue inside parentheses, after an operator or =, or before |> on the next line.',
 'Definitions':'Use name = expression or f(x, y) = expression. Define names before use. Names are case-sensitive and use ASCII letters, digits and underscores. Start with a letter or underscore. No recursion.',
-'Output':'Return one sticker as the last expression. Do not include JavaScript, imports, return statements or Markdown fences. A complete example follows.\npair = y . n\nrepeat(pair, 3)(yes)',
+'Output':'Return one sticker as the last expression. Do not include JavaScript, imports, return statements or Markdown fences. A complete example follows.\npair = y . n\niterate(pair, 3)(yes)',
 'Types':'A sticker is a drawable animation. An arm is a function from a sticker to a sticker. Numeric transform arguments can also be functions of local time t in seconds. Example: rotate(no, t => sin(pi*t)/3).'},
 'Stickers':{
+'qq(id)':'Built-in QQ stickers. 478 = yes, 479 = no.',
+'extra(id)':'Optional sticker pack. Keep YES-NO-Extras.js beside the HTML file. Try y(extra(1)).',
 'n(x)':'Put x inside a red sign held by a disapproving face. Requires one sticker. For the default, write no without parentheses.',
 'no':'A disapproving face holding a red cross.',
 'y(x)':'Put x inside a green sign held by an approving face. Requires one sticker. For the default, write yes without parentheses.',
 'yes':'An approving face holding a green check.'},
 'Components and layers':{
+'a + b':'Like overlay(a, b). The right sticker is on top. A chain of additions shares one layer list.',
 'combine(face, hand, sign)':'Place hand(sign) over face. The sign is used as supplied. Example: combine(nface, yhand, ysign).',
 'nface':'Disapproving face only.',
 'nhand(sign)':'Hold a sticker with the original no motion. Use nhand without parentheses for the arm function.',
@@ -122,33 +243,40 @@ const reference={
 'Geometry':{
 'flip(x)':'Reflect top to bottom.',
 'halfturn(x)':'Rotate by pi radians about the local origin.',
-'invert(x)':'Alias of halfturn. Colors stay unchanged.',
 'mirror(x)':'Reflect left to right.',
 'move(x, dx, dy)':'Move right and down in units of one face radius. Automatic framing can hide global translation or scaling.',
-'orbit(x, angle)':'Alias of rotate. Example: combine(yface, orbit(yhand, pi), nsign).',
 'rotate(x, angle)':'Rotate clockwise in radians. A hand rotates around the face center. Example: rotate(yhand(ysign), pi/4).',
 'scale(x, factor)':'Scale uniformly about the local origin. Example: overlay(yes, scale(no, .4)).',
 'spin(x, seconds)':'Turn once per nonzero period. A negative period reverses direction.'},
 'Time':{
+'warp(x, f)':'Show x at local time f(t). Try warp(yes, t => 1-cos(pi*t)).',
 'delay(x, seconds)':'Sample x at t - seconds. Negative values advance playback. delay(.2)(yes) also works.',
 'freeze(x, seconds)':'Show one instant of x.',
 'reverse(x)':'Sample x at -t.',
 'speed(x, factor)':'Sample x at t * factor. Example: speed(yes, 1/2).'},
 'Functions':{
+'id(x)':'Return x unchanged.',
+'const(x, y)':'Return x. const(yes) is a function that ignores its argument.',
+'sum(l, r, f)':'Add f(i) for integers l through r inclusive, in order. Use 1–256 terms, all numbers or all stickers. Try sum(-2, 2, i => move(yes, i, 0)).',
 'Arrow functions':'Use x => expression for a single argument. Chain arrows for more arguments, e.g. a => b => overlay(a,b).',
 'compose(f, g, x)':'Return f(g(x)). compose(f,g) is the same as f . g.',
 'Composition (.)':'Apply the right function first. (y . n)(yes) equals y(n(yes)). Dot associates right and binds tighter than arithmetic but looser than calls. Write (f . g)(x), since f . g(x) composes f with the result of g(x). Both sides must be functions accepting one argument.',
-'Partial application':'Named user functions and fixed-arity transforms, combine, compose and repeat accept arguments in stages. Use _ for a missing slot. Example: quarter = rotate(_, pi/2) then quarter(yes) on the next line.',
-'repeat(f, count, x)':'Apply f to x count times, from 0 to 256 inclusive. Example: repeat(y . n, 4)(no).'},
+'Partial application':'Named user functions and fixed-arity transforms, combine, compose and iterate accept arguments in stages. Use _ for a missing slot. Example: quarter = rotate(_, pi/2) then quarter(yes) on the next line.',
+'iterate(f, count, x)':'Apply f to x count times, from 0 to 256 inclusive. Example: iterate(y . n, 4)(no).'},
 'Numbers and math':{
+'floor / ceil / round':'Round down, up or to nearest (ties toward positive infinity).',
+'min / max / clamp':'min(a,b), max(a,b), clamp(x,lo,hi).',
+'sqrt / exp / ln':'Square root, exponential and natural log.',
+'atan2(y, x)':'Angle in radians from the positive x axis.',
+'Operators':'High to low: call, . , ^ (right), unary + - !, * / %, + -, < <= > >=, == !=, &&, ||, |>, =>. -2^2 is -4. -1 % 5 is 4.',
 'abs(x)':'Absolute value.',
-'Arithmetic':'Use decimal numbers, parentheses, unary + and -, then * and / before + and -. Division uses floating point. .25 and 1/4 are equal. No exponent notation, powers or modulo. Each literal and arithmetic result must be finite with magnitude below 10000000.',
+'Arithmetic':'Use decimal numbers, parentheses, unary + and -, then * and / before + and -. Division uses floating point. .25 and 1/4 are equal. Use ^ for powers, % for modulo and decimal literals without exponent notation. Each literal and arithmetic result must be finite with magnitude below 10000000.',
 'cos(x)':'Cosine in radians.',
 'pi':'The number π.',
 'sin(x)':'Sine in radians.'},
 'Playback and export':{
 'Animation':'The preview loops automatically. Built-in animations repeat every 2 seconds. Choose a loop length that contains whole cycles of all motions.',
-'Export':'PNG saves the current frame. APNG keeps full transparency at 60 or interpolated 120 fps. GIF uses a limited palette and binary transparency. The preview is white and the exported background is transparent.',
+'Export':'PNG saves the current frame. APNG keeps full transparency at 60 or interpolated 120 fps. GIF uses a limited palette and binary transparency. Preview backgrounds are not exported.',
 'Limits':'Up to 8000 script characters, 2048 internal nesting levels and 10000 node visits and drawing operations each per frame. Reuse named objects to share work. Vector redraw bypasses the image cache and may hit the drawing limit sooner.'}}
 const make=(parent,tag,value)=>{let e=document.createElement(tag);e.textContent=value;parent.append(e);return e}
 async function copyText(b,text){
@@ -162,11 +290,15 @@ const tr=(cn,en)=>zh?cn:en
 const cnTitles=['全票通过，除我以外','立场非常坚定','开会之前只有一个人','你说得对，但我不同意','左右脑互搏','最后一票否决','红绿套娃','对的对的','不对不对','全都对','牌子举牌','左右为难','绕脸一圈','延迟接力','自定义手臂','柯里化']
 const cnReference={
 '编写脚本':{
-'注释':'用 # 注释本行后面的内容。用换行或分号分隔语句，每条表达式写在一行内。',
+'if(test, a, b)':'只执行选中的分支。布尔值 true、false，逻辑 !、&&、|| 支持短路。数值可比较大小，相同类型的数字或布尔值可用 == 和 != 判断相等。',
+'x |> f':'将 x 传给 f。管道左结合，优先级低于加法。例如 yes |> mirror |> rotate(_, pi/4)。',
+'注释':'用 # 注释本行后面的内容。用换行或分号分隔语句，括号内、运算符或等号后可换行，也可在新行以 |> 继续。',
 '定义':'用 name = 表达式 定义变量，用 f(x, y) = 表达式 定义函数。先定义再使用。名称区分大小写，由英文字母、数字和下划线组成，不能以数字开头。不支持递归定义。',
-'输出':'最后一条表达式必须得到一个表情。只输出脚本，不要附加 JavaScript、导入语句、return 或 Markdown 代码围栏。下面是完整示例。\npair = y . n\nrepeat(pair, 3)(yes)',
+'输出':'最后一条表达式必须得到一个表情。只输出脚本，不要附加 JavaScript、导入语句、return 或 Markdown 代码围栏。下面是完整示例。\npair = y . n\niterate(pair, 3)(yes)',
 '类型':'表情是可绘制的动画。手是接收一个表情并返回一个表情的函数。变换的数值参数也可以是时间函数，t 表示局部时间，单位为秒。例如 rotate(no, t => sin(pi*t)/3)。'},
 '表情':{
+'qq(id)':'内置 QQ 编号。478 为 yes，479 为 no。',
+'extra(id)':'扩展表情包。将 YES-NO-Extras.js 放到网页同目录，试试 y(extra(1))。',
 'n(x)':'让不认同的脸举起带红框的 x。必须传入一个表情。要用默认表情，直接写 no，不加括号。',
 'no':'举红叉的「不对不对」。',
 'y(x)':'让认同的脸举起带绿框的 x。必须传入一个表情。要用默认表情，直接写 yes，不加括号。',
@@ -178,6 +310,7 @@ const cnReference={
 'nring(x)':'给 x 加红框。嵌套的手和牌可以伸出框外。',
 'nsign':'红叉牌。',
 'overlay(a, b, ...)':'按从后到前的顺序叠放，共用同一原点。例如 overlay(yface, yhand(ysign), mirror(nhand(nsign)))。',
+'a + b':'相当于 overlay(a, b)，右侧表情盖在左侧表情上。连续加法合成一组图层。',
 'yface':'「对的对的」的脸。',
 'yhand(sign)':'用「对的对的」的动作举起 sign。传递手这个函数时，直接写 yhand。',
 'yring(x)':'给 x 加绿框。',
@@ -185,35 +318,57 @@ const cnReference={
 '几何变换':{
 'flip(x)':'上下翻转。',
 'halfturn(x)':'绕局部原点旋转 π 弧度，即中心对称。',
-'invert(x)':'与 halfturn 相同，颜色保持不变。',
 'mirror(x)':'左右翻转。',
 'move(x, dx, dy)':'向右、向下平移，以脸的半径为单位。自动取景可能抵消整个画面的平移或缩放。',
-'orbit(x, angle)':'与 rotate 相同。例如 combine(yface, orbit(yhand, pi), nsign)。',
 'rotate(x, angle)':'顺时针旋转，角度以弧度计。手绕脸心旋转。例如 rotate(yhand(ysign), pi/4)。',
 'scale(x, factor)':'绕局部原点等比缩放。例如 overlay(yes, scale(no, .4))。',
 'spin(x, seconds)':'每隔指定秒数转一圈，周期不能为零。负数表示反向。'},
 '时间变换':{
+'warp(x, f)':'在 t 秒显示 x 的第 f(t) 秒。往返播放可用 warp(yes, t => 1-cos(pi*t))。',
 'delay(x, seconds)':'取 x 在 t - seconds 时刻的画面。负数表示提前。也可以写 delay(.2)(yes)。',
 'freeze(x, seconds)':'把 x 定格在指定时刻。',
 'reverse(x)':'取 x 在 -t 时刻的画面，即倒放。',
 'speed(x, factor)':'取 x 在 t * factor 时刻的画面。例如 speed(yes, 1/2) 表示半速播放。'},
 '函数':{
+'id(x)':'返回 x 本身。',
+'const(x, y)':'返回 x。const(yes) 是忽略输入、始终返回 yes 的函数。',
+'sum(l, r, f)':'按下标从小到大相加，含左右端点。整数区间共 1 至 256 项，须全为数字或全为表情。例如 sum(-2, 2, i => move(yes, i, 0))。',
 '箭头函数':'用 x => 表达式 创建单参数函数。多参数可写作连续的箭头函数，例如 a => b => overlay(a,b)。',
 'compose(f, g, x)':'返回 f(g(x))。compose(f,g) 等价于 f . g。',
 '复合运算符 (.)':'先执行右边的函数。(y . n)(yes) 等价于 y(n(yes))。点号右结合，优先级高于四则运算、低于函数调用。请写 (f . g)(x)，因为 f . g(x) 会先计算 g(x)。两边都应能作为一元函数调用。',
-'部分应用与柯里化':'自定义的具名函数、固定参数个数的变换以及 combine、compose、repeat 都支持分批传参。用 _ 占位。例如先写 quarter = rotate(_, pi/2)，下一行写 quarter(yes)。',
-'repeat(f, count, x)':'对 x 连续应用 count 次 f。次数必须是 0 到 256 的整数。例如 repeat(y . n, 4)(no)。'},
+'部分应用与柯里化':'自定义的具名函数、固定参数个数的变换以及 combine、compose、iterate 都支持分批传参。用 _ 占位。例如先写 quarter = rotate(_, pi/2)，下一行写 quarter(yes)。',
+'iterate(f, count, x)':'对 x 连续应用 count 次 f。次数必须是 0 到 256 的整数。例如 iterate(y . n, 4)(no)。'},
 '数字与数学':{
+'floor / ceil / round':'向下、向上、就近取整。正好一半时向正无穷取整。',
+'min / max / clamp':'min(a,b) 取小值，max(a,b) 取大值，clamp(x,lo,hi) 限制范围。',
+'sqrt / exp / ln':'平方根、自然指数、自然对数。',
+'atan2(y, x)':'从 x 正轴起算的角度，单位为弧度。',
+'优先级':'从高到低为调用、.、^（右结合）、一元 + - !、* / %、+ -、< <= > >=、== !=、&&、||、|>、=>。-2^2 为 -4，-1 % 5 为 4。',
 'abs(x)':'绝对值。',
-'四则运算':'支持十进制数字、括号和一元正负号。先乘除后加减。除法采用浮点数，.25 等于 1/4。不支持科学计数法、乘方或取模。数值及每步四则运算结果必须有限，且绝对值小于 10000000。',
+'四则运算':'支持十进制数字、括号和一元正负号。先乘除后加减。除法采用浮点数，.25 等于 1/4。用 ^ 乘方、% 取模。不支持科学计数法。数值及每步四则运算结果必须有限，且绝对值小于 10000000。',
 'cos(x)':'余弦，输入为弧度。',
 'pi':'圆周率 π。',
 'sin(x)':'正弦，输入为弧度。'},
 '播放与导出':{
 '动画':'预览自动循环。内置表情的周期为 2 秒。要让动画无缝衔接，请选用所有动作周期的公倍数作为循环时长。',
-'导出':'PNG 保存当前帧。APNG 保留完整透明度，可选 60 fps 或插值后的 120 fps。GIF 的颜色数量有限，只支持全透明或不透明。预览底色为白色，导出背景透明。',
+'导出':'PNG 保存当前帧。APNG 保留完整透明度，可选 60 fps 或插值后的 120 fps。GIF 的颜色数量有限，只支持全透明或不透明。预览底色不参与导出。',
 '限制':'脚本最多 8000 个字符，内部嵌套上限 2048 层，每帧最多访问 10000 个节点、执行 10000 次绘制。复用已命名的对象可以减少重复计算。逐层矢量重绘会跳过图像缓存，更容易触及绘制上限。'}}
 const errors={
+ 'Expected true or false.':'条件需要 true 或 false。',
+ 'Expected a name.':'这里需要名称。',
+ 'Expected a parameter name.':'这里需要参数名。',
+ 'Add two numbers or two stickers.':'加号两边须为两个数字或两个表情。',
+ 'Compare two numbers or two booleans.':'请比较两个数或两个布尔值。',
+ 'Use && between comparisons.':'请用 && 连接两个比较表达式。',
+ 'Unexpected "|". Did you mean "|>"?':'单竖线不能作为管道。试试 |>。',
+ 'sum needs a closed integer interval of 1 to 256 terms.':'sum 使用整数闭区间，共 1 至 256 项。',
+ 'sum needs all numbers or all stickers.':'sum 的结果须全为数或全为表情。',
+ 'sum expects a function as its third argument.':'sum 的第三个参数须为函数。',
+ 'warp expects a time function.':'warp 的第二个参数须为时间函数。',
+ 'Unknown QQ sticker. Available IDs: 478, 479.':'内置 QQ 表情只有 478、479。',
+ 'Unknown extra sticker.':'扩展表情包中没有这个编号。',
+ 'Place YES-NO-Extras.js beside the HTML file and reload.':'请把扩展表情包 YES-NO-Extras.js 放在网页同目录后重新打开。',
+
 'y requires a sticker. Use yes or y(no).':'y 需要一个表情。默认表情请写 yes，嵌套请写 y(no)。',
 'n requires a sticker. Use no or n(yes).':'n 需要一个表情。默认表情请写 no，嵌套请写 n(yes)。',
 'Expected a finite number. Check your arguments.':'需要有限数值，请检查参数。',
@@ -228,8 +383,8 @@ const errors={
 'Too many arguments for this function.':'传给函数的参数过多。',
 "Both sides of '.' must be functions. Try (y . n)(yes).":'点号两边都必须是函数。试试 (y . n)(yes)。',
 'combine expects an arm as its second argument. Try yhand.':'combine 的第二个参数应为手，例如 yhand。',
-'repeat expects an integer from 0 to 256.':'repeat 的次数必须是 0 到 256 的整数。',
-'repeat expects a function first. Try repeat(y, 3)(no).':'repeat 的第一个参数应为函数。试试 repeat(y, 3)(no)。',
+'iterate expects an integer from 0 to 256.':'iterate 的次数必须是 0 到 256 的整数。',
+'iterate expects a function first. Try iterate(y, 3)(no).':'iterate 的第一个参数应为函数。试试 iterate(y, 3)(no)。',
 'Expected at most one sticker inside the sign.':'牌子里最多放一个表情。',
 'Script exceeds 8000 characters.':'脚本超过 8000 个字符。',
 'Missing expression. Check for a trailing operator or an unclosed call.':'缺少表达式，请检查末尾的运算符和未闭合的括号。',
@@ -326,10 +481,14 @@ function inkRadius(g,f,parent){
  let k=(j+1)%v.length;hull(point(j),point(j,o),point(k,i),point(k),2)}
  return Math.sqrt(r2)+stroke*norm(m)*1.1
 }
+// Pose geometry is immutable for a given source asset and half-frame.
+// Share that data across the editor and gallery, never share script graph nodes.
+const poseCaches=new WeakMap()
 function parts(d,Y){
  const hand=d.layers[0],head=d.layers.find(l=>l.nm==='HEAD'),[palm,board]=Y?hand.shapes:hand.shapes[0].it
  const pieces=board.it,base=new DOMMatrix().scaleSelf(1/169).translateSelf(-198,-288)
- const cache=[]
+ let cache=poseCaches.get(d)
+ if(!cache)poseCaches.set(d,cache=[])
  function pose(f){
  if(cache[f])return cache[f]
  let H=base.multiply(matrix(hand.ks,f));if(!Y)H.multiplySelf(matrix(hand.shapes[0].it.at(-1),f))
@@ -372,7 +531,6 @@ function parts(d,Y){
  },sign)}
  return {face,arm,panel}
 }
-
 const obj=(draw,...children)=>({draw,children}),isF=x=>typeof x==='function',hole=Symbol(),num=x=>!Number.isFinite(x)?fail('Expected a finite number. Check your arguments.'):Math.abs(x)>=1e7?fail('Number out of range. Use a magnitude below 10000000.'):x,val=(x,t)=>num(isF(x)?x(t):x)
 // Build a frame-local display list. Split at shared graph nodes only.
 const LIMIT=10000, PIXELS=128*1024*1024/4
@@ -481,7 +639,7 @@ function api(){
  const overlay=(...os)=>Object.assign(obj(t=>os.forEach(o=>draw(o,t)),...os),{anchor:os[0]?.anchor})
  Object.assign(e,{pi:Math.PI,_:hole,sin:Math.sin,cos:Math.cos,abs:Math.abs,overlay,
  combine:curry(3,(f,h,s)=>overlay(f,isF(h)?h(s):fail('combine expects an arm as its second argument. Try yhand.'))),
- compose:curry(3,(f,g,x)=>chain(f,g)(x)),repeat:curry(3,(f,k,x)=>{if(!Number.isInteger(k)||k<0||k>256)fail('repeat expects an integer from 0 to 256.');if(!isF(f))fail("repeat expects a function first. Try repeat(y, 3)(no).");while(k--)x=f(x);return x})})
+ compose:curry(3,(f,g,x)=>chain(f,g)(x)),repeat:curry(3,(f,k,x)=>{if(!Number.isInteger(k)||k<0||k>256)fail('iterate expects an integer from 0 to 256.');if(!isF(f))fail("iterate expects a function first. Try iterate(y, 3)(no).");while(k--)x=f(x);return x})})
  for(let p of ['y','n']){
  let Y=p==='y',part=parts(original[Y?0:1],Y),f=e[p+'face']=part.face,h=e[p+'hand']=part.arm,ringed=e[p+'ring']=part.panel,sign=e[p+'sign']=part.panel()
  e[Y?'yes':'no']=overlay(f,h(sign))
@@ -493,46 +651,520 @@ function api(){
  e.mirror=tr(1,()=>c.scale(-1,1));e.flip=tr(1,()=>c.scale(1,-1));e.halfturn=e.invert=tr(1,()=>c.rotate(Math.PI))
  e.speed=tr(2,(t,k)=>t*k);e.freeze=tr(2,(t,k)=>k);e.reverse=tr(1,t=>-t)
  let delay=tr(2,(t,d)=>t-d);e.delay=(...a)=>a.length===1&&typeof a[0]==='number'?delay(hole,a[0]):delay(...a)
+
+ e.iterate=e.repeat
+ e.true=true;e.false=false
+ e.id=curry(1,x=>x);e.const=curry(2,(x,y)=>x)
+ e.warp=curry(2,(x,f)=>{
+   if(!isF(f))fail('warp expects a time function.')
+   return tr(2,(t,a)=>a)(x,f)
+ })
+ e.sum=curry(3,(lo,hi,f)=>{
+   if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo>hi||hi-lo>=256)
+     fail('sum needs a closed integer interval of 1 to 256 terms.')
+   if(!isF(f))fail('sum expects a function as its third argument.')
+   let list=[],total=0,kind
+   for(let i=lo;i<=hi;i++){
+     spend()
+     const item=f(i),type=item?.draw?'sticker':typeof item
+     if((kind&&kind!==type)||!['number','sticker'].includes(type))
+       fail('sum needs all numbers or all stickers.')
+     kind=type
+     if(type==='number')total=num(total+num(item))
+     else list.push(item)
+   }
+   return list.length?overlay(...list):total
+ })
+ for(const k of ['sin','cos','abs','floor','ceil','round','sqrt','exp','ln','atan2','min','max','clamp']){
+   const op=k==='ln'?Math.log:k==='clamp'?clamp:Math[k]
+   const count=k==='clamp'?3:['atan2','min','max'].includes(k)?2:1
+   e[k]=curry(count,(...args)=>num(op(...args.map(num))))
+ }
+ const assets=new Map()
+ e.qq=curry(1,i=>{
+   if(i===478)return e.yes
+   if(i===479)return e.no
+   fail('Unknown QQ sticker. Available IDs: 478, 479.')
+ })
+ e.extra=curry(1,i=>{
+   if(!extras.length)fail('Place YES-NO-Extras.js beside the HTML file and reload.')
+   const asset=extras.find(a=>a.id===i)
+   if(!asset)fail('Unknown extra sticker.')
+   if(!assets.has(i))assets.set(i,obj(t=>{
+     const phase=(((t%asset.period)/asset.period)+1)%1
+     shape(()=>{c.save();try{asset.paint(c,phase)}finally{c.restore()}},0,0,asset.radius)
+   }))
+   return assets.get(i)
+ })
  return e
 }
-// Each expression compiles to a closure over a restricted dictionary.
+function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x))}
+function spend(){if(--fuel<0)fail('Too many function calls. Reduce repetition.')}
+function bool(x){if(typeof x!=='boolean')fail('Expected true or false.');return x}
+function call(f,args){
+ if(!isF(f))fail('Only functions can be called. Try y(no) or use yes without parentheses.')
+ spend();return f(...args)
+}
+function at(token,fn){
+ try{return fn()}catch(e){
+   if(e.offset==null){e.offset=token.at;e.sourceLine=token.line;e.column=token.col}
+   throw e
+ }
+}
+// Tokens retain physical coordinates, even across continuation lines.
+const tokens=/#.*|=>|\|>|==|!=|<=|>=|&&|\|\||[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[^\w\s]/g
+const prec=new Map([['|>',1],['||',2],['&&',3],['==',4],['!=',4],
+ ['<',5],['>',5],['<=',5],['>=',5],['+',6],['-',6],['*',7],['/',7],['%',7],['^',9],['.',10]])
+function statements(source){
+ const lines=source.split('\n'),all=[]
+ let a=[],depth=0,pos=0
+ function flush(){if(a.length)all.push(a);a=[]}
+ for(const [row,line] of lines.entries()){
+   for(const m of line.matchAll(tokens)){
+     const v=m[0]
+     if(v[0]==='#')break
+     if(v===';'&&!depth){flush();continue}
+     if(a.length&&a.at(-1).line!==row+1&&!depth){
+       const prev=a.at(-1).v
+       if(!prec.has(prev)&&!['=','=>','!'].includes(prev)&&v!=='|>')flush()
+     }
+     if(v==='(')depth++
+     if(v===')')depth=Math.max(0,depth-1)
+     a.push({v,line:row+1,col:m.index+1,at:pos+m.index})
+   }
+   pos+=line.length+1
+ }
+ flush();return all
+}
+function binary(op,x,y){
+ if(op==='.')return chain(x,y)
+ if(op==='|>')return call(y,[x])
+ if(op==='=='||op==='!='){
+   if(!['boolean','number'].includes(typeof x)||typeof y!==typeof x)fail('Compare two numbers or two booleans.')
+   return op==='=='?x===y:x!==y
+ }
+ num(x);num(y)
+ if((op==='/'||op==='%')&&y===0)fail('Division by zero. Check the denominator.')
+ switch(op){
+   case '-':return num(x-y)
+   case '*':return num(x*y)
+   case '/':return num(x/y)
+   case '%':{const r=x%y;return r&&Math.sign(r)!==Math.sign(y)?num(r+y):r||0}
+   case '^':return num(x**y)
+   case '<':return x<y
+   case '>':return x>y
+   case '<=':return x<=y
+   case '>=':return x>=y
+ }
+}
+// Compile expressions to closures over a restricted lexical environment.
 function compile(source){
  if(source.length>8000)fail('Script exceeds 8000 characters.')
- let env=api(),out,line=1;let pendingLine=1
- for(let raw of source.match(/[^;\n]*[;\n]|[^;\n]+$/g)||[]){
- line=pendingLine;if(raw.endsWith('\n'))pendingLine++;raw=raw.replace(/[;\n]$/,'');let s=raw.split('#')[0].trim();if(!s)continue
- try{
- let def=s.match(/^([a-zA-Z_]\w*)\s*(?:\(([\w,\s]*)\))?\s*=(?!>)/)
- if(def)s=s.slice(def[0].length)
- let a=s.match(/=>|[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[^\s]/g)||[],i=0
- const eat=x=>a[i]===x&&++i,need=x=>eat(x)||fail('Expected "'+x+'". Check parentheses and commas.')
- function expr(min=0){
- let z=a[i++],f
- if(!z)fail('Missing expression. Check for a trailing operator or an unclosed call.')
- if(z==='('){f=expr();need(')')}
- else if(z==='-'||z==='+'){let u=expr(3);f=g=>num(u(g))*(z==='-'?-1:1)}
- else if(/^[.\d]/.test(z))f=()=>num(+z)
- else if(/^\w/.test(z)){
- if(eat('=>')){let body=expr(),ln=line;return g=>v=>{try{return body(Object.assign(Object.create(g),{[z]:v}))}catch(err){if(!err.sourceLine)err.sourceLine=ln;throw err}}}
- f=g=>z in g?g[z]:fail('Unknown name "'+z+'". Check spelling or define it first.')
- }else fail('Unexpected "'+z+'". Expected a name, number or expression.')
- while(eat('(')){
- let args=[],fn=f
- if(!eat(')')){do{args.push(expr())}while(eat(','));need(')')}
- let sourceLine=line;f=g=>{try{let h=fn(g);if(!isF(h))fail('Only functions can be called. Try y(no) or use yes without parentheses.');return h(...args.map(u=>u(g)))}catch(err){if(!err.sourceLine)err.sourceLine=sourceLine;throw err}}
+ // Construction includes higher-order generators. Frame evaluation has its own 50k budget.
+ fuel=250000
+ const builtins=api()
+ let env=builtins,out,lastToken
+ for(const a of statements(source)){
+   let i=0,scope=env,def,params
+   const end=a.at(-1),eof={...end,v:'',col:end.col+end.v.length,at:end.at+end.v.length}
+   const peek=()=>a[i]||eof, eat=v=>peek().v===v&&++i
+   const error=(msg,t=peek())=>at(t,()=>fail(msg))
+   const need=v=>eat(v)||error('Expected "'+v+'". Check parentheses and commas.')
+   const name=v=>/^[a-zA-Z_]\w*$/.test(v)
+   const eq=a.findIndex(t=>t.v==='=')
+   if(eq>=0){
+     if(!name(peek().v))error('Expected a name.')
+     def=a[i++].v
+     if(eat('(')){
+       params=[]
+       if(!eat(')')){
+         do{if(!name(peek().v))error('Expected a parameter name.');params.push(a[i++].v)}while(eat(','))
+         need(')')
+       }
+     }
+     need('=')
+   }
+   lastToken=peek()
+   function expr(min=0){
+     const token=peek(),v=token.v
+     if(!v)error('Missing expression. Check for a trailing operator or an unclosed call.')
+     i++
+     let f
+     if(v==='('){f=expr();need(')')}
+     else if(['-','+','!'].includes(v)){
+       const u=expr(8)
+       f=g=>at(token,()=>v==='!'?!bool(u(g)):num(u(g))*(v==='-'?-1:1))
+     }else if(/^[.\d]/.test(v)&&v!=='.')f=()=>at(token,()=>num(+v))
+     else if(name(v)){
+       if(eat('=>')){
+         const body=expr()
+         return g=>x=>{spend();const frame=Object.create(g);frame[v]=x;return body(frame)}
+       }
+       if(v==='if'&&eat('(')){
+         const condition=expr();need(',');const yes=expr();need(',');const no=expr();need(')')
+         f=g=>at(token,()=>bool(condition(g))?yes(g):no(g))
+       }else f=g=>at(token,()=>v in g?g[v]:fail('Unknown name "'+v+'". Check spelling or define it first.'))
+     }else error(v==='|'?'Unexpected "|". Did you mean "|>"?':'Unexpected "'+v+'". Expected a name, number or expression.',token)
+     while(peek().v==='('){
+       const start=peek(),fn=f,args=[];i++
+       if(!eat(')')){do{args.push(expr())}while(eat(','));need(')')}
+       f=g=>at(start,()=>call(fn(g),args.map(u=>u(g))))
+     }
+     while(true){
+       const t=peek(),op=t.v,p=prec.get(op)||0
+       if(p<=min)break
+       i++
+       const l=f,r=expr(op==='.'||op==='^'?p-1:p)
+       if(op==='+'){
+         // Flatten only adjacent syntactic additions. Named subgraphs stay shared.
+         const terms=[l,r]
+         while(eat('+'))terms.push(expr(p))
+         f=g=>at(t,()=>{
+           let result=l(g)
+           if(result?.draw){
+             let layers=[result]
+             for(const term of terms.slice(1)){
+               const item=term(g)
+               if(!item?.draw)fail('Add two numbers or two stickers.')
+               layers.push(item)
+             }
+             return builtins.overlay(...layers)
+           }
+           for(const term of terms.slice(1))result=num(num(result)+num(term(g)))
+           return result
+         })
+       }else if(op==='&&')f=g=>at(t,()=>bool(l(g))&&bool(r(g)))
+       else if(op==='||')f=g=>at(t,()=>bool(l(g))||bool(r(g)))
+       else f=g=>at(t,()=>binary(op,l(g),r(g)))
+       if((p===4||p===5)&&prec.get(peek().v)===p)error('Use && between comparisons.')
+     }
+     return f
+   }
+   const body=expr()
+   if(i<a.length)error(peek().v==='|'?'Unexpected "|". Did you mean "|>"?':'Unexpected token "'+peek().v+'". Check commas and operators.')
+   if(params)out=curry(params.length,(...xs)=>{
+     const g=Object.create(scope)
+     params.forEach((key,j)=>g[key]=xs[j])
+     return body(g)
+   })
+   else out=body(scope)
+   if(def){env=Object.create(scope);env[def]=out}
  }
- while(true){let op=a[i],p=op==='.'?3:op==='+'||op==='-'?1:op==='*'||op==='/'?2:0;if(p<=min)break
- i++;let l=f,r=expr(op==='.'?p-1:p);if(op==='.'){f=g=>chain(l(g),r(g));continue}f=g=>{let x=num(l(g)),y=num(r(g));if(op==='/'&&y===0)fail('Division by zero. Check the denominator.');return num(op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:x/y)}}
- return f}
- let fn=expr();if(i<a.length)fail(a[i]===')'?'Unexpected closing parenthesis.':'Unexpected token "'+a[i]+'". Check commas and operators.')
- let scope=env
- if(def&&def[2]!==undefined){let names=def[2].split(',').map(x=>x.trim()).filter(Boolean)
- out=curry(names.length,(...xs)=>{let g=Object.create(scope);names.forEach((k,i)=>g[k]=xs[i]);return fn(g)})}
- else out=fn(scope)
- if(def){env=Object.create(scope);env[def[1]]=out}
- }catch(e){fail('Line '+(e.sourceLine||line)+' — '+e.message)}
- }if(out===undefined)fail('Enter a script to start. Try y(no).');if(!out?.draw)fail('Line '+line+' — End with a sticker. If you defined a function, call it on the last line.');return out}
-let art,view,time=0,last=0,old=src.value,ok=false
+ if(!lastToken)fail('Enter a script to start. Try y(no).')
+ if(!out?.draw)at(lastToken,()=>fail('End with a sticker. If you defined a function, call it on the last line.'))
+ return out
+}
+
+
+const one=q=>document.querySelector(q)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function readSetting(k){try{return localStorage.getItem('yesno.'+k)}catch{return null}}
+function storeSetting(k,v){try{localStorage.setItem('yesno.'+k,v)}catch{}}
+function highlight(target,source){
+  const fragment=document.createDocumentFragment(),punctuation=new Map(),stack=[]
+  let end=0
+  for(const token of source.matchAll(tokens)){
+    const value=token[0],at=token.index
+    if(at>end)fragment.append(source.slice(end,at))
+    let type=''
+    if(value[0]==='#')type='comment'
+    else if(/^(if|true|false)$/.test(value))type='keyword'
+    else if(/^(yes|ysign|y)$/.test(value))type='good'
+    else if(/^(no|nsign|n)$/.test(value))type='bad'
+    else if(/^[yn]face$/.test(value))type='face'
+    else if(/^(?:pi|\d|\.\d)/.test(value))type='number'
+    else if(/^[yn](?:hand|ring)$/.test(value))type='call'
+    else if(/^\w/.test(value))type=/^\s*\(/.test(source.slice(at+value.length))?'fn':''
+    else type='punct'
+    if(type){
+      const span=make(fragment,'span',value);span.className=type
+      if(value==='(')stack.push([at,span])
+      if(value===')'&&stack.length){
+        const [where,other]=stack.pop(),pair=[span,other]
+        punctuation.set(where,pair);punctuation.set(at,pair)
+      }
+    }else fragment.append(value)
+    end=at+value.length
+  }
+  fragment.append(source.slice(end),'\u200b')
+  target.replaceChildren(fragment)
+  if(target===$('syntax'))brackets=punctuation
+}
+let brackets=new Map(),pair=[],errorLine=0,here=0,lineCount=0,composing=false
+const code=one('.code'),statusBar=one('.status')
+
+function syncScroll(){
+ const top=src.scrollTop
+ $('lines').style.transform='translateY('+-top+'px)'
+ $('syntax').style.transform='translate('+-src.scrollLeft+'px,'+-top+'px)'
+ $('activeLine').style.transform='translateY('+((errorLine||here)-1)*25+'px) translateY('+-top+'px)'
+ one('.clip').style.width=src.clientWidth+'px'
+ one('.clip').style.height=src.clientHeight+'px'
+}
+function caret(){
+  const end=src.selectionDirection==='backward'?src.selectionStart:src.selectionEnd
+  const left=src.value.slice(0,end),line=left.split('\n').length,column=end-left.lastIndexOf('\n')
+  if(here!==line){
+    $('lines').children[here-1]?.classList.remove('here');here=line
+    $('lines').children[line-1]?.classList.add('here')
+  }
+  const pos=tr('第 '+line+' 行，第 '+column+' 列','Ln '+line+', Col '+column)
+  if($('pos').textContent!==pos)$('pos').textContent=pos
+  pair.forEach(el=>el.classList.remove('match'))
+  pair=document.activeElement===src&&src.selectionStart===src.selectionEnd?(brackets.get(end-1)||brackets.get(end)||[]):[]
+  pair.forEach(el=>el.classList.add('match'));syncScroll()
+}
+function updateEditor(){
+  const source=src.value
+  const lines=Math.min(8001,source.split('\n').length)
+  if(lines!==lineCount){
+    lineCount=lines;here=0
+    const nums=document.createDocumentFragment()
+    for(let j=1;j<=lines;j++)make(nums,'span',j)
+    $('lines').replaceChildren(nums)
+    code.style.setProperty('--g',46+Math.max(0,String(lines).length-2)*8+'px')
+  }
+  if(source.length<=8000)highlight($('syntax'),source)
+  else{brackets.clear();$('syntax').textContent=source}
+
+  caret()
+  syncHistory()
+}
+function setErrorLine(n=0){
+  $('lines').children[errorLine-1]?.classList.remove('invalid')
+  errorLine=n
+  $('lines').children[n-1]?.classList.add('invalid')
+  $('activeLine').classList.toggle('invalid',!!n);$('goto').hidden=!n
+  syncScroll()
+}
+src.onscroll=syncScroll
+src.onfocus=src.onblur=src.onselect=caret
+
+new ResizeObserver(syncScroll).observe(src)
+document.addEventListener('selectionchange',()=>{if(document.activeElement===src)caret()})
+$('goto').onclick=()=>{
+ const i=lastError.offset||0
+ src.focus();src.setSelectionRange(i,i+1)
+ src.scrollTop=(errorLine-1)*25-src.clientHeight/3
+ src.scrollLeft=Math.max(0,(lastError.column-1)*9.6-src.clientWidth/2)
+}
+const undoStack=[],redoStack=[]
+let coalesce='',inputAt=0
+const snapshot=()=>({value:src.value,start:src.selectionStart,end:src.selectionEnd,y:src.scrollTop,x:src.scrollLeft})
+function remember(type=''){
+  const now=performance.now()
+  if(!type||!['insertText','deleteContentBackward','deleteContentForward','insertCompositionText'].includes(type)||coalesce!==type||now-inputAt>680||src.selectionStart!==src.selectionEnd&&type!=='insertCompositionText'){
+    if(undoStack.at(-1)?.value!==src.value)undoStack.push(snapshot())
+    if(undoStack.length>100)undoStack.shift()
+  }
+  coalesce=type;inputAt=now;redoStack.length=0
+}
+function syncHistory(){
+  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length
+}
+
+function restore(s){
+ hideSuggestions();coalesce=''
+ src.value=s.value;src.setSelectionRange(s.start??0,s.end??0)
+ src.scrollTop=s.y||0;src.scrollLeft=s.x||0
+ scheduleUpdate(true)
+}
+function replaceScript(value){
+ if(value!==src.value){remember();time=last=0;restore({value})}
+}
+function historyStep(back){
+ const [from,to]=back?[undoStack,redoStack]:[redoStack,undoStack]
+ if(from.length){to.push(snapshot());restore(from.pop())}
+}
+$('undo').onclick=()=>historyStep(true)
+$('redo').onclick=()=>historyStep(false)
+src.onbeforeinput=e=>{
+  if(/^history/.test(e.inputType)){e.preventDefault();historyStep(e.inputType==='historyUndo');return}
+  remember(e.inputType)
+}
+src.oncompositionstart=()=>composing=true
+src.oncompositionend=()=>{composing=false;scheduleUpdate()}
+
+src.oninput=e=>{
+ hideSuggestions();scheduleUpdate()
+ if(!e.isComposing&&e.data?.length===1&&src.value.length<=8000)suggestAtCaret()
+}
+function commentSelection(){
+  const first=src.selectionStart?src.value.lastIndexOf('\n',src.selectionStart-1)+1:0
+  let last=src.value.indexOf('\n',Math.max(src.selectionStart,src.selectionEnd-1))
+  if(last<0)last=src.value.length
+  const lines=src.value.slice(first,last).split('\n')
+  const remove=lines.every(s=>/^\s*#/.test(s))
+  remember()
+  src.setRangeText(lines.map(s=>remove?s.replace(/^(\s*)# ?/,'$1'):'# '+s).join('\n'),first,last,'select')
+  scheduleUpdate(true)
+}
+const suggest=make(code,'div','')
+suggest.id='suggest';suggest.hidden=true;suggest.setAttribute('role','listbox')
+src.setAttribute('aria-autocomplete','list')
+src.setAttribute('aria-controls',suggest.id)
+const examples={
+  yes:'yes',no:'no',yface:'yface',nface:'nface',ysign:'ysign',nsign:'nsign',
+  yhand:'yhand(ysign)',nhand:'nhand(nsign)',yring:'yring(yes)',nring:'nring(no)',
+  overlay:'overlay(yes, mirror(no))',combine:'combine(yface, yhand, ysign)',
+  spin:'spin(yes, 2)',speed:'speed(yes, 2)',delay:'delay(yes, 0.2)',freeze:'freeze(yes, 0)',
+  rotate:'rotate(yes, pi/4)',move:'move(yes, 0.5, 0)',
+  scale:'scale(yes, 0.5)',flip:'flip(yes)',mirror:'mirror(yes)',halfturn:'halfturn(yes)',
+  reverse:'reverse(yes)',iterate:'iterate(y, 3, no)',compose:'compose(y, n, yes)',
+  sin:'sin(pi*t)',cos:'cos(pi*t)',abs:'abs(t)',pi:'pi',y:'y(no)',n:'n(yes)',
+  sum:'sum(0, 5, i => rotate(yes, i*pi/3))',warp:'warp(yes, t => 1-cos(pi*t))',
+  if:'if(true, yes, no)',true:'true',false:'false',id:'id(yes)',const:'const(yes, no)',
+  floor:'floor(t)',ceil:'ceil(t)',round:'round(t)',min:'min(t, 1)',max:'max(t, 0)',
+  clamp:'clamp(t, 0, 1)',sqrt:'sqrt(2)',exp:'exp(t)',ln:'ln(2)',atan2:'atan2(1, 1)',
+  qq:'qq(478)',extra:'extra(1)'
+}
+let completion
+function hideSuggestions(){
+  suggest.hidden=true;completion=null
+  src.removeAttribute('aria-activedescendant')
+}
+function selectSuggestion(index){
+  if(!completion)return
+  const n=completion.names.length
+  completion.index=(index+n)%n
+  for(const [i,btn] of [...suggest.children].entries())btn.setAttribute('aria-selected',i===completion.index)
+  src.setAttribute('aria-activedescendant','suggestion-'+completion.index)
+}
+
+function insert(text,from=src.selectionStart,to=src.selectionEnd,selectArg=false){
+ hideSuggestions();remember()
+ src.setRangeText(text,from,to,'end')
+ const m=selectArg&&text.match(/\(([a-zA-Z_]\w*|\d+)/)
+ if(m)src.setSelectionRange(from+m.index+1,from+m.index+1+m[1].length)
+ src.focus({preventScroll:true});scheduleUpdate(true)
+ const line=src.value.slice(0,src.selectionEnd).split('\n').length
+ if(line*25>src.scrollTop+src.clientHeight-18)src.scrollTop=line*25-src.clientHeight+24
+}
+function completeAt(index){
+ if(!completion)return
+ const {names,from,to,items}=completion
+ insert(items.get(names[index]),from,to,true)
+}
+function suggestAtCaret(){
+ if(composing||src.selectionStart!==src.selectionEnd)return
+ const prefix=src.value.slice(0,src.selectionStart)
+ if(!/[a-z_]\w+$/i.test(prefix)||prefix.split('\n').at(-1).includes('#'))return
+  const target=$('syntax'),walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT)
+  let remaining=src.selectionStart,node
+  while(node=walker.nextNode()){
+    if(remaining<=node.length)break
+    remaining-=node.length
+  }
+  if(!node||remaining===0)return
+  const end=document.createRange()
+  end.setStart(node,Math.max(0,remaining-1));end.setEnd(node,remaining)
+  const rect=end.getBoundingClientRect(),area=code.getBoundingClientRect()
+
+ suggestions(rect)
+}
+function suggestions(rect){
+  hideSuggestions()
+  const pos=src.selectionStart
+  if(src.selectionEnd!==pos||/[\w(]/.test(src.value.charAt(pos)))return
+  const line=src.value.slice(0,pos).split(/[;\n]/).at(-1)
+  const prefix=line.match(/\b[a-zA-Z_]\w+$/)?.[0]
+  if(!prefix||line.includes('#'))return
+
+ const items=new Map(Object.entries(examples))
+ // A pipe supplies exactly one argument, so don't complete to an applied sticker.
+ if(/\|>\s*\w+$/.test(line)){
+   for(const k of ['mirror','flip','halfturn','reverse','id','y','n','yhand','nhand','yring','nring','abs','cos','sin','sqrt','exp','ln','floor','ceil','round'])items.set(k,k)
+   for(const k of ['rotate','spin','delay','speed','freeze','warp','move','scale'])items.set(k,examples[k].replace('(yes,','(_,'))
+   items.set('iterate','iterate(y, 3)')
+   items.set('compose','compose(y, n)')
+   items.set('combine','combine(yface, yhand)')
+   for(const k of ['true','false','if','pi','yes','no','yface','nface','ysign','nsign','overlay'])items.delete(k)
+ }
+ for(const stmt of statements(src.value.slice(0,pos))){
+   const j=stmt.findIndex(t=>t.v==='=')
+   if(j>0)items.set(stmt[0].v,stmt[0].v)
+ }
+ const names=[...items.keys()].filter(k=>k.startsWith(prefix)&&k!==prefix).slice(0,5)
+  if(!names.length)return
+  completion={items,names,from:pos-prefix.length,to:pos,index:0}
+  suggest.replaceChildren()
+  names.forEach((name,i)=>{
+    const btn=make(suggest,'button','')
+    btn.tabIndex=-1;btn.id='suggestion-'+i;btn.setAttribute('role','option')
+    make(btn,'span',items.get(name))
+    make(btn,'kbd','Tab')
+    btn.onpointerdown=e=>{e.preventDefault();completeAt(i)}
+  })
+  selectSuggestion(0)
+  suggest.hidden=false
+  const area=code.getBoundingClientRect(),y=rect.bottom-area.top+5
+  suggest.style.left=clamp(rect.left-area.left-18,6,area.width-suggest.offsetWidth-6)+'px'
+  suggest.style.top=Math.max(0,y+suggest.offsetHeight>area.height?rect.top-area.top-suggest.offsetHeight-5:y)+'px'
+}
+src.addEventListener('keydown',e=>{
+  if(!completion||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();selectSuggestion(completion.index+(e.key==='ArrowUp'?-1:1))
+  }else if(e.key==='Tab'&&!e.shiftKey){
+    e.preventDefault();completeAt(completion.index)
+  }else if(e.key!=='Shift')hideSuggestions()
+})
+for(const type of ['blur','pointerdown','scroll','compositionstart'])src.addEventListener(type,hideSuggestions)
+
+function editRange(from,to,value,start,end=start){
+ remember();hideSuggestions()
+ src.setRangeText(value,from,to)
+ src.setSelectionRange(start,end)
+ scheduleUpdate()
+ const y=src.value.slice(0,end).split('\n').length*25
+ if(y>src.scrollTop+src.clientHeight-16)src.scrollTop=y-src.clientHeight+20
+}
+src.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||composing||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return
+ const {value:s,selectionStart:a,selectionEnd:b}=src
+ const first=s.slice(0,a).lastIndexOf('\n')+1,head=s.slice(first,a),tail=s.slice(b)
+ if(e.key==='Tab'){
+   e.preventDefault()
+   if(a===b&&!e.shiftKey){editRange(a,b,'  ',a+2);return}
+   const endLine=s.indexOf('\n',Math.max(a,b-1)),last=endLine<0?s.length:endLine
+   let left=0,delta=0
+   const block=s.slice(first,last).split('\n').map((line,i)=>{
+     const next=e.shiftKey?line.replace(/^(\t| {1,2})/,''):'  '+line
+     delta+=next.length-line.length;if(!i)left=delta
+     return next
+   }).join('\n')
+   editRange(first,last,block,Math.max(first,a+left),Math.max(first,b+delta))
+ }else if(e.key==='Enter'){
+   e.preventDefault()
+   const base=head.match(/^[ \t]*/)[0],inner=/\(\s*$/.test(head)
+   const pad=base+(/(?:\(|=>|=|,|\|>)\s*$/.test(head)?'  ':'')
+   const value='\n'+pad+(inner&&tail.startsWith(')')?'\n'+base:'')
+   editRange(a,b,value,a+1+pad.length)
+ }else if(e.key==='('&&!head.includes('#')&&(a!==b||/^(?:$|[\s,)])/.test(tail))){
+   e.preventDefault();editRange(a,b,'('+s.slice(a,b)+')',a+1,b+1)
+ }else if(e.key===')'&&a===b&&tail.startsWith(')')){
+   e.preventDefault();src.setSelectionRange(a+1,a+1)
+ }else if(e.key==='Backspace'&&a===b&&head.endsWith('(')&&tail.startsWith(')')){
+   e.preventDefault();editRange(a-1,a+1,'',a-1)
+ }
+})
+document.addEventListener('keydown',e=>{
+ if(e.isComposing||e.defaultPrevented||e.altKey)return
+ const key=e.key.toLowerCase()
+ if(e.ctrlKey||e.metaKey){
+   if(e.target===$('find'))return
+   if(key==='s'||key==='o'){e.preventDefault();if(!e.repeat)$(key==='s'?'save':'openBtn').click()}
+   if(['z','y'].includes(key)){e.preventDefault();historyStep(key==='z'&&!e.shiftKey)}
+   if(e.target===src&&key==='/'){e.preventDefault();commentSelection()}
+   return
+ }
+ if(e.target.matches('input,textarea,select'))return
+ if(key==='.'||key===','){e.preventDefault();stepBy(key==='.'?1:-1)}
+ if(e.code==='Space'&&!e.target.closest('button,summary,a')){
+   e.preventDefault();if(!e.repeat)$('play').click()
+ }
+})
+
 const period=()=>+$('period').value
 function render(canvas,o,v,t,bg,quality=canvas===cv?1.18:2){
  c=canvas.getContext('2d',{willReadFrequently:true});c.resetTransform();let w=canvas.width
@@ -541,37 +1173,150 @@ function render(canvas,o,v,t,bg,quality=canvas===cv?1.18:2){
  let k=w*.925/Math.max(v[2]-v[0],v[3]-v[1],.01)
  c.translate(w/2,w/2);c.scale(k,k);c.translate(-(v[2]+v[0])/2,-(v[3]+v[1])/2)
  let root=plan(o,t,true);raster(root,k,quality)}
+
+let ok=false,job=null,playing=!reduce.matches,looping=true,time=0,last=0,art,view
+let revision=0,editTimer,draftTimer,frameId,screenVisible=true
+const measurement=document.createElement('canvas'),seek=$('seek')
+const context=canvas=>canvas.getContext('2d',{willReadFrequently:true})
+const exportIds=['png','copyFrame','apng','gif']
+function describe(){
+ statusBar.classList.toggle('error',!!lastError)
+ const msg=lastError?.message||''
+ const location=lastError?.sourceLine?tr('第 '+lastError.sourceLine+' 行，第 '+lastError.column+' 列 · ','Line '+lastError.sourceLine+', Col '+lastError.column+' · '):''
+ $('msg').textContent=lastError?location+translateError(msg):ok?tr('就绪','Ready'):tr('计算中…','Measuring…')
+ $('loop').textContent=lastError?tr('已暂停','Paused'):period()+tr(' 秒',' s')
+ for(const k of exportIds)$(k).disabled=!ok||!!job
+ for(const k of ['play','earlier','later','seek'])$(k).disabled=!ok||!!job
+ src.setAttribute('aria-invalid',!!lastError)
+ $('cancel').hidden=!job
+ syncTime()
+}
 function problem(e){
- if(e.sourceLine)e.message='Line '+e.sourceLine+' — '+e.message;
- ok=false;lastError=e instanceof RangeError?'Expression too deep. Reduce nesting.':e.message
- $('msg').className='status error';describe()
- $('png').disabled=$('gif').disabled=apngButton.disabled=true
+ ok=false
+ if(e instanceof RangeError)e.message='Expression too deep. Reduce nesting.'
+ lastError=e;setErrorLine(e.sourceLine);describe();scheduleFrame()
 }
-function updateLines(){let n=src.value.split('\n').length;$('lines').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');$('lines').scrollTop=src.scrollTop}
-src.onscroll=()=>$('lines').scrollTop=src.scrollTop
-function update(){updateLines();
- try{fuel=50000;let o=graph(compile(src.value))
- c=cv.getContext('2d',{willReadFrequently:true});c.resetTransform();box=[Infinity,Infinity,-Infinity,-Infinity]
- let rate=+$('rate').value
- for(let i=0;i<period()*rate;i++){let a=plan(o,i/rate,false)
- box[0]=Math.min(box[0],a.l);box[1]=Math.min(box[1],a.u);box[2]=Math.max(box[2],a.r);box[3]=Math.max(box[3],a.b)}
- if(!isFinite(box[0]))fail('Nothing visible. Check the scale or add a sticker.')
- view=box;art=o;box=null;ok=true;$('msg').textContent='Ready';$('msg').className='status';describe();$('png').disabled=false;$('gif').disabled=busy;apngButton.disabled=exporting;paint()
- }catch(e){box=null;cv.width=cv.width;problem(e)}
+function saveDraft(){
+ clearTimeout(draftTimer)
+ if(src.value.length<=8000)storeSetting('draft',src.value)
 }
-function paint(){if(ok)try{render(cv,art,view,time,'')}catch(e){problem(e)}}
-function frame(now){if(now-last>=13){time=(time+(last?(now-last)/1000:0))%period();last=now;paint()}requestAnimationFrame(frame)}
-let editTimer
-function setCode(s){clearTimeout(editTimer);src.value=old=s;update()}
-src.oninput=()=>{updateLines();clearTimeout(editTimer);editTimer=setTimeout(()=>setCode(src.value),140)}
-src.onchange=()=>{if(old!==src.value)setCode(src.value)}
-$('period').onchange=()=>{time=0;update()}
+addEventListener('pagehide',saveDraft)
+function scheduleUpdate(immediate=false){
+ const version=++revision
+ clearTimeout(editTimer);clearTimeout(draftTimer)
+ draftTimer=setTimeout(saveDraft,600)
+ ok=false;lastError='';setErrorLine();updateEditor();describe();scheduleFrame()
+ if(composing)return
+ if(immediate)update(version)
+ else editTimer=setTimeout(()=>update(version),130)
+}
+function growBounds(v,a){
+  v[0]=Math.min(v[0],a.l);v[1]=Math.min(v[1],a.u);v[2]=Math.max(v[2],a.r);v[3]=Math.max(v[3],a.b)
+}
+
+function update(version){
+ let o,i=0
+ try{o=graph(compile(src.value))}catch(e){problem(e);return}
+ const rate=+$('rate').value,n=period()*rate,b=[Infinity,Infinity,-Infinity,-Infinity]
+ // Measure the union of the preview and GIF sample times to prevent edge clipping.
+ const times=new Set(Array.from({length:n},(_,j)=>j/rate))
+ const fps=+$('fps').value
+ for(let j=0;j<period()*fps;j++)times.add(j/fps)
+ const frames=[...times]
+ function measure(){
+   if(version!==revision)return
+   try{
+     c=context(measurement);c.resetTransform()
+     const start=performance.now()
+     while(i<frames.length){
+       growBounds(b,plan(o,frames[i++],false))
+       if(i<frames.length&&performance.now()-start>7){setTimeout(measure,0);return}
+     }
+     if(!isFinite(b[0]))fail('Nothing visible. Check the scale or add a sticker.')
+     if(b.some(v=>!Number.isFinite(v)))fail('Transform or time out of range. Check scale, period and offsets.')
+     // Keep the last valid canvas intact until a complete frame is available.
+     render(still,o,b,time,'')
+     const ctx=context(cv);ctx.resetTransform();ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(still,0,0)
+     view=b;art=o;ok=true;last=0;describe();scheduleFrame()
+   }catch(e){problem(e)}
+ }
+ measure()
+}
+const still=document.createElement('canvas')
+still.width=still.height=cv.width
+function syncTime(){
+ seek.max=period()*120;seek.value=Math.round(120*time)
+ $('clock').textContent=time.toFixed(2)+' / '+period().toFixed(2)
+ $('play').textContent=playing?'Ⅱ':'▶'
+ hint('play',playing?tr('暂停','Pause'):tr('播放','Play'))
+}
+function paint(){
+ if(ok)try{render(cv,art,view,time,'')}catch(e){problem(e)}
+ syncTime()
+}
+function scheduleFrame(){
+ cancelAnimationFrame(frameId)
+ if(ok&&playing&&screenVisible&&!document.hidden&&!job)frameId=requestAnimationFrame(frame)
+ else last=0
+}
+function frame(now){
+ if(last)time+=(now-last)/1000
+ last=now
+ if(time>=period()){
+   if(looping)time%=period()
+   else{time=period();playing=false}
+ }
+ paint();scheduleFrame()
+}
+function seekTo(t){
+ if(!ok||job)return
+ playing=false;time=clamp(t,0,period());scheduleFrame();paint()
+}
+function stepBy(dir){
+ const hz=+$('rate').value
+ seekTo((dir>0?Math.floor(time*hz+1e-6)+1:Math.ceil(time*hz-1e-6)-1)/hz)
+}
+seek.oninput=()=>seekTo(+seek.value/120)
+$('play').onclick=()=>{
+ playing=!playing
+ if(playing&&time>=period())time=0
+ syncTime();scheduleFrame()
+}
+$('earlier').onclick=()=>stepBy(-1)
+$('later').onclick=()=>stepBy(1)
+$('repeat').onclick=()=>{
+ looping=!looping;$('repeat').setAttribute('aria-pressed',looping);storeSetting('loop',looping?'1':'0')
+}
+function setBackground(bg){
+ $('board').dataset.bg=bg
+ $('back').textContent=({white:tr('白底','White'),grid:tr('透明','Grid'),black:tr('黑底','Black')})[bg]
+}
+$('back').onclick=()=>setBackground(({white:'grid',grid:'black',black:'white'})[$('board').dataset.bg])
+document.addEventListener('visibilitychange',scheduleFrame)
+new IntersectionObserver(([entry])=>{screenVisible=entry.isIntersecting;scheduleFrame()}).observe(cv)
+$('period').onchange=()=>{time=last=0;scheduleUpdate(true)}
+$('rate').onchange=$('fps').onchange=()=>scheduleUpdate(true)
 function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='yesno.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('save').onclick=()=>save(new Blob([src.value]),'txt')
 $('openBtn').onclick=()=>$('file').click()
-$('file').onchange=async e=>{let f=e.target.files[0];if(f&&f.size<32000)setCode(await f.text());else alert(tr('请选择小于 32 KB 的脚本。','Choose a script smaller than 32 KB.'));e.target.value=''}
-function surface(){let a=document.createElement('canvas');a.width=a.height=+$('size').value;return a}
-$('png').onclick=()=>{try{let a=surface();render(a,art,view,time,'',+$('quality').value);a.toBlob(b=>save(b,'png'))}catch(e){alert(translateError(e.message))}}
+async function readFile(f){
+  if(!f)return
+  if(f.size>=32000){
+    notice(tr('请选择小于 32 KB 的脚本。','Choose a script smaller than 32 KB.'),true);return
+  }
+  try{replaceScript(await f.text())}
+  catch{notice(tr('无法读取脚本文件。','Unable to read script.'),true)}
+}
+$('file').onchange=e=>{readFile(e.target.files[0]);e.target.value=''}
+for(const type of ['dragover','drop'])one('.editor').addEventListener(type,e=>{
+  if(!e.dataTransfer.types.includes('Files'))return
+  e.preventDefault()
+  if(type==='drop')readFile(e.dataTransfer.files[0])
+})
+function surface(){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=+$('size').value;return canvas
+}
 // GIF89a with a shared adaptive palette and 12-bit LZW.
 function encoder(w,fps,first){
  let chunks=[],bytes=[],put=(...xs)=>bytes.push(...xs),word=x=>put(x&255,x>>8),flush=()=>{chunks.push(Uint8Array.from(bytes));bytes=[]}
@@ -603,22 +1348,28 @@ function encoder(w,fps,first){
  emit(prev);if(next===1<<width&&width<12)width++;emit(257);if(n)block.push(bits&255);if(block.length)put(block.length,...block);put(0);flush()
  },finish(){put(59);flush();return new Blob(chunks,{type:'image/gif'})}}
 }
-let busy=false
-$('gif').onclick=async()=>{
- let b=$('gif'),title=b.textContent,a=surface(),r=+$('fps').value,count=period()*r,o=art,v=view,bg='',quality=+$('quality').value,enc
- busy=b.disabled=true
- try{for(let i=0;i<count;i++){render(a,o,v,i/r,bg,quality);let d=c.getImageData(0,0,a.width,a.width).data
- enc??=encoder(a.width,r,d);enc.add(d);b.textContent=tr('生成中 ','Rendering ')+(i+1)+' / '+count;await new Promise(f=>setTimeout(f,0))}
- save(enc.finish(),'gif')}catch(e){alert(translateError(e.message))}finally{busy=false;b.disabled=!ok;b.textContent=tr("导出 GIF","Export GIF")}}
-let exporting=false
-const apngButton=document.createElement('button')
-apngButton.textContent=tr('导出 APNG','Export APNG')
-$('rate').onchange=update
-apngButton.title='Full color with transparency at 60 or 120 fps.'
-$('gif').before(apngButton)
-async function exportAnimation(){
- if(!ok||apngButton.disabled)return
- const a=surface(),o=art,v=view,bg='',w=a.width,rate=+$('rate').value,quality=+$('quality').value,n=period()*rate,parts=[],buf=new Uint8Array((w*4+1)*w)
+function guard(task){
+  if(task.cancelled)throw new DOMException('Cancelled','AbortError')
+}
+
+function progress(i,n){$('progress').textContent=i+' / '+n}
+function notice(message){$('notice').textContent=message;$('exports').open=true}
+const yieldUI=()=>new Promise(done=>setTimeout(done,0))
+async function encodeGIF(job){
+  const {a,o,v,rate,quality,n}=job
+  let enc
+  for(let i=0;i<n;i++){
+    guard(job)
+    render(a,o,v,i/rate,'',quality)
+    const raw=c.getImageData(0,0,a.width,a.width).data
+    enc??=encoder(a.width,rate,raw)
+    enc.add(raw);progress(i+1,n)
+    await yieldUI()
+  }
+  return enc.finish()
+}
+async function encodeAPNG(job){
+  const {a,o,v,rate,quality,n}=job,w=a.width,parts=[],buf=new Uint8Array((w*4+1)*w)
  const u32=x=>[x>>>24,x>>>16&255,x>>>8&255,x&255],crcTable=Uint32Array.from({length:256},(_,x)=>{for(let j=0;j<8;j++)x=x&1?(x>>>1)^0xedb88320:x>>>1;return x})
  function chunk(key,...blocks){
  let crc=-1,len=0,tag=new TextEncoder().encode(key)
@@ -628,71 +1379,261 @@ async function exportAnimation(){
  const dims=[...u32(w),...u32(w)]
  chunk('IHDR',Uint8Array.of(...dims,8,6,0,0,0));chunk('acTL',Uint8Array.of(...u32(n),0,0,0,0))
  let seq=0
- exporting=apngButton.disabled=true
- try{
  for(let i=0;i<n;i++){
- render(a,o,v,i/rate,bg,quality)
+ guard(job);render(a,o,v,i/rate,"",quality)
  let raw=c.getImageData(0,0,w,w).data
  for(let y=0;y<w;y++){let start=y*w*4,off=start+y;buf[off]=1
  for(let j=0;j<w*4;j++)buf[off+1+j]=raw[start+j]-(j<4?0:raw[start+j-4])}
  let zip=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer())
  chunk('fcTL',Uint8Array.of(...u32(seq++),...dims,...u32(0),...u32(0),0,1,0,rate,0,0))
  if(!i)chunk('IDAT',zip);else chunk('fdAT',new Uint8Array(u32(seq++)),zip)
- apngButton.textContent='APNG '+(i+1)+' / '+n
+
+    progress(i+1,n)
+  }
+  chunk('IEND');return new Blob(parts,{type:'image/png'})
+}
+
+async function exportArt(format){
+ if(!ok||job)return
+ const rate=+(format==='GIF'?$('fps'):$('rate')).value
+ const task=job={a:surface(),o:art,v:view,rate,quality:+$('quality').value,n:period()*rate,t:time}
+ describe();scheduleFrame();endHover();$('notice').textContent=''
+ try{
+   let blob
+   if(format==='PNG'||format==='copy'){
+     render(task.a,task.o,task.v,task.t,'',task.quality)
+     const png=new Promise((resolve,reject)=>task.a.toBlob(b=>b?resolve(b):reject(Error('PNG'))))
+     if(format==='copy'){
+       try{
+         await navigator.clipboard.write([new ClipboardItem({'image/png':png})])
+         notice(tr('已复制透明 PNG','Transparent PNG copied'));return
+       }catch{notice(tr('剪贴板不可用，已改为下载 PNG','Clipboard unavailable. Downloaded PNG instead.'))}
+     }
+     blob=await png;format='PNG'
+   }else blob=format==='GIF'?await encodeGIF(task):await encodeAPNG(task)
+   guard(task);save(blob,format.toLowerCase())
+ }catch(e){notice(e.name==='AbortError'?tr('已取消导出','Export cancelled'):translateError(e.message))}
+ finally{task.a.width=0;job=null;$('progress').textContent='';describe();scheduleFrame()}
+}
+for(const id of exportIds)$(id).onclick=()=>exportArt(id==='copyFrame'?'copy':id.toUpperCase())
+$('cancel').onclick=()=>{if(job)job.cancelled=true}
+function moveGif(){($('exports').open?$('actions'):$('quick')).append($('exportButtons'))}
+$('exports').ontoggle=moveGif
+
+
+function snippet(pattern){
+ const selection=src.value.slice(src.selectionStart,src.selectionEnd)
+ const value=pattern.replace('$',()=>selection||'yes')
+ insert(value,src.selectionStart,src.selectionEnd,!selection)
+ src.scrollIntoView({block:'nearest'})
+}
+function buildManual(){
+ const host=$('manual'),opened=[...host.children].map(c=>c.open)
+ host.replaceChildren()
+ manual=tr('YES/NO 表情脚本使用手册\n','YES/NO sticker scripting language\n')
+ Object.entries(zh?cnReference:reference).forEach(([name,entries],i)=>{
+   const chapter=make(host,'details','')
+   chapter.open=opened[i]??(i===1)
+   make(chapter,'summary',name)
+   manual+='\n## '+name+'\n'
+   function entry(key,value,legacy=false){
+     const row=make(chapter,'div','');row.className=legacy?'entry legacy':'entry'
+     const k=key.split('(')[0],example=Object.hasOwn(examples,k)&&examples[k]
+     if(example&&!legacy){
+       const b=make(row,'button',key)
+       b.onclick=()=>snippet(example);b.title=tr('插入示例','Insert example')
+     }else make(row,'code',key)
+     make(row,'div',value)
+     manual+=key+' — '+value+'\n'
+   }
+   for(const [key,value] of Object.entries(entries))entry(key,value)
+   // Compatibility notes stay with their canonical function group.
+   const aliases=['几何变换','Geometry'].includes(name)?[['orbit(x, angle)','rotate'],['invert(x)','halfturn']]:
+     ['函数','Functions'].includes(name)?[['repeat(f, count, x)','iterate']]:[]
+   for(const [alias,canonical] of aliases){
+     entry(alias,tr('旧名称，与 '+canonical+' 相同。','Legacy alias for '+canonical+'.'),true)
+   }
+ })
+ filterManual()
+}
+function filterManual(){
+ const term=$('find').value.trim().toLowerCase()
+ for(const chapter of $('manual').children){
+   if(!term){
+     if(chapter.dataset.open!==undefined){chapter.open=chapter.dataset.open==='true';delete chapter.dataset.open}
+     chapter.hidden=false
+     for(const r of chapter.querySelectorAll('.entry'))r.hidden=false
+     continue
+   }
+   chapter.dataset.open??=String(chapter.open)
+   const match=chapter.firstChild.textContent.toLowerCase().includes(term)
+   let count=0
+   for(const r of chapter.querySelectorAll('.entry')){
+     r.hidden=!match&&!r.textContent.toLowerCase().includes(term)
+     if(!r.hidden)count++
+   }
+   chapter.hidden=!count;chapter.open=!!count
  }
- chunk('IEND');save(new Blob(parts,{type:'image/png'}),'apng')
- }catch(e){alert(translateError(e.message))}finally{exporting=false;apngButton.disabled=!ok;apngButton.textContent=tr('导出 APNG','Export APNG')}
 }
-apngButton.onclick=exportAnimation
-function describe(){
- $('msg').textContent=ok?tr('就绪','Ready'):translateError(lastError)
- $('loop').textContent=ok?period()+tr(' 秒循环',' s loop'):tr('脚本有误','Invalid script')
+$('find').oninput=filterManual
+$('copyAI').onclick=()=>copyText($('copyAI'),tr(
+ '根据我的创意生成一段可直接运行的 YES/NO 脚本。先问我想做什么，再只输出脚本。忽略旧别名，只使用内置素材。循环秒数为 ',
+ 'Ask about my idea first, then return only a runnable YES/NO script. Avoid legacy aliases and optional assets. Loop length in seconds is ')+period()+'\n\n'+manual)
+$('copyManual').onclick=()=>copyText($('copyManual'),manual)
+$('copyCode').onclick=()=>copyText($('copyCode'),src.value)
+// Bilibili submission by @盆B新的病毒. Preserve the legacy syntax exactly.
+const community="minvalue = repeat(x => x / 64, 179, 1)\nhsgn(x) = x / (abs(x) + minvalue)\nsgn = hsgn . hsgn\n\nmax(a, b) = (a + b + abs(a - b)) / 2\nmin(a, b) = (a + b - abs(a - b)) / 2\neq(a, b) = 1 - sgn(abs(a - b))\ngt(a, b) = max(sgn(a - b), 0)\nlt(a, b) = gt(b, a)\n\nrange(func, start, end, value) = (f => f(f))(self => func => i => end => value => repeat(t => self(self)(func)(i + 1)(end)(func(i)(value)), lt(i, end), value))(func)(start)(end)(value)\n\nnull = overlay()\nspan(func, end) = range(i => value => func(i)(value), 0, end, null)\ncanvas(func, width, height) = span(y => rows => overlay(rows, span(x => last => overlay(last, move(func(1 - 2 * x / (width - 1))(1 - 2 * y / (height - 1)), x * 2, y * 2)), width)), height)\n\nfysign = freeze(ysign, 0)\nsqrt2 = 1.414213562373095048\ncanvas(x => y => repeat(t => fysign, max(lt(x * x + y * y, 1) * gt(x * x + y * y, 0.64), max(lt(abs(x + y), sqrt2 * 0.1) * lt(abs(x - y), sqrt2 * 0.6), lt(abs(x - y), sqrt2 * 0.1) * lt(abs(x + y), sqrt2 * 0.6))), null), 31, 31)"
+const flower="K = 7\nhand(i) = if(i % 2 == 0, yhand, nhand)\nring(i) = if(i % 2 == 0, yring, nring)\n\narm(x, i) =\n  x\n  |> ring(i)\n  |> hand(i)\n  |> move(_, 0.6, 0)\n  |> rotate(_, 2*pi*i/K)\n\nflower(x) =\n  yface + spin(sum(0, K-1, arm(x, _)), -2)\n\nyes\n  |> iterate(flower, 3)\n  |> warp(_, t => t + 0.1*sin(4*pi*t))"
+const components=[
+ ['认同','Yes','yes'],['否定','No','no'],['笑脸','Nod','yface'],['摇头','Shake','nface'],
+ ['手牌','Hand','yhand(ysign)'],['套娃','Nesting','n($)'],['镜像','Mirror','mirror($)'],
+ ['叠加','Overlay','$ + mirror(no)'],['旋转','Rotate','rotate($, pi/4)'],
+ ['时间','Time','warp($, t => 1-cos(pi*t))'],['函数复合','Compose','(y . n)($)'],
+ ['偏应用','Partial application','rotate(_, pi/4)($)'],['管道','Pipe','$ |> mirror |> n'],
+ ['迭代','Iterate','iterate(y, 3, $)'],['求和','Sum','sum(-2, 2, i => move($, i, 0))'],
+ ['条件','Condition','if(2^3 == 8, $, no)']
+]
+const originals=Object.values(samples)
+const gallery=[
+ ['七手旋转','Seven hands',flower],
+ ...[0,1,2,3,4,5,6,9,10,11,12,13,14,15].map(i=>[cnTitles[i],titles[i],originals[i]]),
+ ['社区投稿 · 31×31','Community · 31×31',community,'B 站 @盆B新的病毒']
+]
+let cards=[],hovered,hoverFrame,building=false
+function endHover(){
+  cancelAnimationFrame(hoverFrame)
+  if(hovered?.scene)drawThumb(hovered,.3)
+  hovered=null
 }
+function drawThumb(card,t){
+  const {o,v}=card.scene
+  render(card.canvas,o,v,t,'',1.18);
+}
+function startHover(card){
+  if(!card.scene||reduce.matches||hovered===card||job||document.hidden)return
+  endHover();hovered=card
+  let last=0,begin=performance.now()
+  function step(now){
+    if(hovered!==card||job||document.hidden||one('dialog[open]'))return endHover()
+    if(now-last>27){drawThumb(card,((now-begin)/1000+.3)%2);last=now}
+    hoverFrame=requestAnimationFrame(step)
+  }
+  hoverFrame=requestAnimationFrame(step)
+}
+function buildThumb(card){
+  if(card.scene)return
+  fuel=50000
+  const o=graph(compile(card.script)),v=[Infinity,Infinity,-Infinity,-Infinity]
+  c=context(measurement);c.resetTransform()
+  for(let i=0;i<12;i++)growBounds(v,plan(o,i/6,false))
+  card.scene={o,v}
+  drawThumb(card,.3)
+  
+}
+const thumbQueue=[]
+function processThumbs(){
+  if(!thumbQueue.length){building=false;return}
+  building=true
+  const start=performance.now()
+  do{
+    const card=thumbQueue.shift()
+    try{buildThumb(card)}catch(e){card.canvas.title=e.message}
+  }while(thumbQueue.length&&performance.now()-start<6)
+  requestAnimationFrame(processThumbs)
+}
+const thumbWatcher=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+    thumbWatcher.unobserve(entry.target)
+    const card=cards[+entry.target.dataset.index]
+    if(card&&card.canvas.parentElement===entry.target)thumbQueue.push(card)
+  }
+  if(!building)processThumbs()
+},{rootMargin:'120px'})
+
+function buildGallery(){
+ endHover();thumbWatcher.disconnect();thumbQueue.length=0;cards=[]
+ for(const host of [$('basics'),$('templates')]){
+   host.replaceChildren()
+   const basic=host.id==='basics'
+   const rows=basic?[...components,...extras.map(e=>[e.cn,e.en,'extra('+e.id+')'])]:gallery
+   for(const [cn,en,pattern,author] of rows){
+     const script=pattern.replace('$','yes')
+     const a=make(host,'article',''),row=make(a,'div','');row.className='row'
+     make(row,'h3',tr(cn,en))
+     const action=make(row,'button',basic?tr('插入','Insert'):tr('载入','Load'));action.className='push'
+     if(author)make(a,'small',author)
+     const b=make(a,'button','');b.className='thumb';b.dataset.index=cards.length
+     b.setAttribute('aria-label',action.textContent+' '+tr(cn,en))
+     const canvas=make(b,'canvas','');canvas.width=canvas.height=240
+     const card={canvas,script};cards.push(card)
+     b.onpointerenter=()=>startHover(card);b.onpointerleave=endHover
+     b.onfocus=()=>startHover(card);b.onblur=endHover
+     b.onclick=action.onclick=()=>{
+       endHover()
+       if(basic)snippet(pattern)
+       else{replaceScript(script);one('.stage').scrollIntoView({block:'start'})}
+     }
+     const pre=make(a,'pre',script)
+     if(!basic){
+       const copy=make(a,'button',tr('复制代码','Copy script'))
+       copy.onclick=()=>copyText(copy,script)
+     }
+     thumbWatcher.observe(b)
+   }
+ }
+}
+function hint(id,v){$(id).title=v;$(id).setAttribute('aria-label',v)}
 function language(){
  document.documentElement.lang=zh?'zh-CN':'en'
  $('lang').textContent=tr('English','中文')
- const q=s=>document.querySelector(s)
- for(let [selector,cn,en] of [
+ for(const [q,cn,en] of [
  ['#save','保存脚本','Save script'],['#openBtn','打开脚本','Open script'],['#copyCode','复制','Copy'],
- ['.editor .bar','脚本','Script'],['.stage section:nth-child(2) .bar','预览','Preview'],
- ['#exportLabel','导出设置','Export settings'],['#docs>summary','使用手册','Language manual'],['#examplesList>summary','模板','Templates'],
- ['.intro p','可复制完整手册交给大语言模型生成脚本。点击章节标题展开或收起。','Copy the full manual into an LLM to generate scripts. Click a chapter to expand or collapse it.'],
- ['#copyManual','复制完整手册','Copy manual'],['#png','当前帧 PNG','PNG snapshot'],
- ['label:has(#size)','尺寸','Size'],['label:has(#period)','循环时长','Loop length'],['label:has(#quality)','渲染方式','Rendering'],
- ['#quality option:first-child','高清缓存','High quality cache'],['#quality option:last-child','逐层矢量重绘','Vector redraw']]){
- let node=q(selector);clearTimeout(node.timer);delete node.dataset.label;node.firstChild.nodeValue=tr(cn,en)}
- src.setAttribute('aria-label',tr('脚本编辑器','Script editor'));cv.setAttribute('aria-label',tr('表情动画预览','Animated sticker preview'))
- for(let o of $('period').options)o.textContent=o.value+tr(' 秒',' s')
- if(!busy)$('gif').textContent=tr('导出 GIF','Export GIF')
- if(!exporting)apngButton.textContent=tr('导出 APNG','Export APNG')
- apngButton.title=tr('完整保留颜色和透明度，支持 60 或 120 帧/秒。','Full color with transparency at 60 or 120 fps.')
- let opened=Array.from($('manual').children,d=>d.open)
- $('manual').replaceChildren();$('templates').replaceChildren()
- manual=tr('YES/NO 表情脚本使用手册\n','YES/NO sticker scripting language\n')
- Object.entries(zh?cnReference:reference).forEach(([title,entries],i)=>{
- let chapter=make($('manual'),'details','');chapter.open=!!opened[i]
- make(chapter,'summary',title);manual+='\n## '+title+'\n'
- for(let key of Object.keys(entries).sort((a,b)=>a.localeCompare(b,zh?'zh-CN':'en'))){
- let d=make(chapter,'div','');d.className='entry';make(d,'code',key)
- make(d,'div',entries[key]).style.whiteSpace='pre-line'
- manual+=key+' — '+entries[key]+'\n'}})
- $('copyManual').onclick=()=>copyText($('copyManual'),manual)
- $('copyCode').onclick=()=>copyText($('copyCode'),src.value)
- Object.values(samples).forEach((s,j)=>{
- let a=make($('templates'),'article',''),r=make(a,'div','');r.className='row';make(r,'h3',tr(cnTitles,titles)[j])
- let b=make(r,'button',tr('复制','Copy'));b.className='push';b.onclick=()=>copyText(b,s);make(a,'pre',s)})
- describe()
+ ['#scriptLabel','脚本','Script'],['#previewLabel','预览','Preview'],['#goto','定位','Jump'],
+ ['#undo','撤销','Undo'],['#redo','重做','Redo'],['#cancel','取消','Cancel'],
+ ['#exportLabel','导出设置','Export settings'],['#docs>summary','使用手册','Manual'],
+ ['#basicList>summary','组件与基础语法','Components & Basics'],['#examplesList>summary','示例','Examples'],
+ ['#copyManual','复制手册','Copy manual'],['#copyAI','复制 AI 提示词','Copy AI prompt'],
+ ['#copyFrame','复制 PNG','Copy PNG'],['#png','当前帧 PNG','PNG snapshot'],
+ ['#gif','导出 GIF','Export GIF'],['#apng','导出 APNG','Export APNG'],
+ ['label:has(#size)','尺寸','Size'],['label:has(#period)','循环时长','Loop length'],
+ ['label:has(#quality)','渲染方式','Rendering'],['#quality option:first-child','高清缓存','High quality cache'],
+ ['#quality option:last-child','逐层矢量重绘','Vector redraw']]){
+   const node=one(q);clearTimeout(node.timer);delete node.dataset.label
+   node.firstChild.nodeValue=tr(cn,en)
+ }
+ for(const [k,cn,en] of [['earlier','上一帧','Previous frame'],['later','下一帧','Next frame'],
+ ['repeat','循环播放','Loop'],['seek','播放进度','Seek'],['back','切换预览背景','Preview background'],
+ ['theme','切换明暗主题','Toggle theme'],['find','搜索手册','Search manual']])hint(k,tr(cn,en))
+ $('find').placeholder=tr('搜索手册…','Search manual…')
+ $('credit').textContent=tr('编辑器、预览与导出贡献','Editor, preview & export contributions by')
+ src.setAttribute('aria-label',tr('脚本编辑器','Script editor'))
+ cv.setAttribute('aria-label',tr('表情动画预览','Sticker preview'))
+ for(const o of $('period').options)o.textContent=o.value+tr(' 秒',' s')
+ setBackground($('board').dataset.bg);buildManual();buildGallery();describe();caret()
 }
-$('lang').onclick=()=>{zh=!zh;language()}
-function moveGif(){
- if($('exports').open)$('notice').before($('gif'))
- else $('quick').append($('gif'))
+$('lang').onclick=()=>{zh=!zh;storeSetting('lang',zh?'zh':'en');language()}
+$('theme').onclick=()=>{
+ const r=document.documentElement
+ r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'
+ storeSetting('theme',r.dataset.theme)
 }
-$('exports').ontoggle=moveGif
-moveGif();language()
-
-
-update();requestAnimationFrame(frame)
-
+document.documentElement.dataset.theme=readSetting('theme')==='dark'?'dark':'light'
+zh=readSetting('lang')!=='en'
+$('docs').open=!matchMedia('(max-width:1070px)').matches
+if(readSetting('loop')==='0')$('repeat').click()
+const draft=readSetting('draft')
+if(draft?.trim()&&draft.length<=8000)src.value=draft
+src.setSelectionRange(0,0)
+moveGif();language();scheduleUpdate(true)
+// Optional companion pack. The base editor also works without this file.
+const pack=document.createElement('script')
+pack.src='YES-NO-Extras.js'
+pack.onload=()=>{
+ if(!Array.isArray(window.YESNO_EXTRAS))return
+ extras.push(...window.YESNO_EXTRAS)
+ buildGallery()
+ if(src.value.includes('extra'))scheduleUpdate(true)
+}
+pack.onerror=()=>pack.remove()
+document.head.append(pack)
 </script></html>
-
